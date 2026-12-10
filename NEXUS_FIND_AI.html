@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS FIND AI — The Autonomous Lost &amp; Found Detective</title>
+<style>
+:root{
+  --bg-obsidian:#06060b;
+  --bg-deep:#0b0915;
+  --panel-purple:#130d24;
+  --panel-elevated:#1b1333;
+  --glass:rgba(22,15,43,0.72);
+  --glass-strong:rgba(16,11,32,0.92);
+  --border:rgba(176,120,255,0.18);
+  --border-bright:rgba(255,46,147,0.45);
+  --magenta:#ff2e93;
+  --magenta-soft:rgba(255,46,147,0.16);
+  --amber:#ffb800;
+  --amber-soft:rgba(255,184,0,0.16);
+  --cyan:#00e5ff;
+  --cyan-soft:rgba(0,229,255,0.14);
+  --emerald:#10e89b;
+  --emerald-soft:rgba(16,232,155,0.14);
+  --danger:#ff4d6d;
+  --text:#f4f1ff;
+  --text-muted:#a69cc8;
+  --text-dim:#6f6694;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow-glow:0 12px 40px rgba(0,0,0,0.55),0 0 28px rgba(139,92,246,0.12);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg-obsidian);color:var(--text);font-family:var(--font-sans);line-height:1.5}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(900px 520px at 12% -6%,rgba(255,46,147,0.14),transparent 60%),
+    radial-gradient(850px 520px at 88% 8%,rgba(0,229,255,0.11),transparent 58%),
+    radial-gradient(700px 600px at 50% 95%,rgba(124,58,237,0.16),transparent 65%),
+    var(--bg-obsidian);
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,0.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.022) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(circle at 50% 35%,#000 35%,transparent 88%);
+}
+a{color:var(--cyan);text-decoration:none}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.hidden{display:none!important}
+.mono{font-family:var(--font-mono)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* Header / Top Nav */
+.topbar{
+  position:sticky;top:0;z-index:80;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  background:rgba(8,6,16,0.82);
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner{
+  max-width:1380px;margin:0 auto;padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer;flex-shrink:0}
+.brand-logo{
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,var(--magenta),#7c3aed 55%,var(--cyan));
+  display:grid;place-items:center;
+  box-shadow:0 0 20px rgba(255,46,147,0.35);
+  position:relative;overflow:hidden;
+}
+.brand-logo::after{
+  content:"";position:absolute;inset:-40%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.35),transparent);
+  transform:rotate(25deg);animation:sheen 4.5s infinite;
+}
+@keyframes sheen{0%,70%{transform:translateX(-120%) rotate(25deg)}100%{transform:translateX(140%) rotate(25deg)}}
+.brand-title{font-weight:800;letter-spacing:0.08em;font-size:1rem;display:flex;align-items:center;gap:8px}
+.brand-badge{
+  font-size:0.65rem;padding:2px 7px;border-radius:999px;
+  background:var(--cyan-soft);color:var(--cyan);border:1px solid rgba(0,229,255,0.35);
+  letter-spacing:0.06em;font-weight:700;
+}
+.brand-sub{font-size:0.72rem;color:var(--text-muted);display:block}
+.nav-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav-btn{
+  padding:8px 13px;border-radius:10px;font-size:0.84rem;font-weight:600;
+  color:var(--text-muted);transition:all .2s ease;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid transparent;
+}
+.nav-btn:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+.nav-btn.active{
+  color:var(--text);
+  background:linear-gradient(135deg,rgba(255,46,147,0.18),rgba(124,58,237,0.22));
+  border-color:rgba(255,46,147,0.4);
+  box-shadow:0 0 18px rgba(255,46,147,0.14);
+}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  position:relative;width:40px;height:40px;border-radius:11px;
+  background:var(--panel-purple);border:1px solid var(--border);
+  display:grid;place-items:center;transition:all .2s ease;color:var(--text);
+}
+.icon-btn:hover{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,229,255,0.2)}
+.notif-count{
+  position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;
+  border-radius:999px;background:var(--magenta);color:#fff;font-size:0.68rem;font-weight:800;
+  display:grid;place-items:center;box-shadow:0 0 10px var(--magenta);
+}
+.mobile-toggle{display:none}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 20px;border-radius:12px;font-weight:700;font-size:0.88rem;
+  letter-spacing:0.03em;transition:all .22s ease;border:1px solid transparent;
+}
+.btn-sm{padding:7px 13px;font-size:0.78rem;border-radius:9px}
+.btn-lg{padding:14px 26px;font-size:0.95rem}
+.btn-primary{
+  background:linear-gradient(135deg,var(--magenta),#9333ea);color:#fff;
+  box-shadow:0 8px 24px rgba(255,46,147,0.32);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,46,147,0.45)}
+.btn-amber{
+  background:linear-gradient(135deg,var(--amber),#ff7b00);color:#120b00;
+  box-shadow:0 8px 24px rgba(255,184,0,0.28);
+}
+.btn-amber:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,184,0,0.42)}
+.btn-cyan{
+  background:linear-gradient(135deg,rgba(0,229,255,0.18),rgba(59,130,246,0.22));
+  border-color:rgba(0,229,255,0.45);color:var(--cyan);
+}
+.btn-cyan:hover{background:rgba(0,229,255,0.26);box-shadow:0 0 22px rgba(0,229,255,0.25)}
+.btn-ghost{
+  background:rgba(255,255,255,0.04);border-color:var(--border);color:var(--text);
+}
+.btn-ghost:hover{background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.28)}
+.btn-danger{
+  background:rgba(255,77,109,0.15);border-color:rgba(255,77,109,0.4);color:#ff8fa3;
+}
+.btn-danger:hover{background:rgba(255,77,109,0.28)}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none!important}
+
+/* Container & Views */
+.app-shell{position:relative;z-index:1;max-width:1380px;margin:0 auto;padding:24px 20px 80px}
+.view{display:none;animation:fadeUp .35s ease}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Glass Card */
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-glow);padding:22px;
+}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card-title{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:9px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  font-size:0.72rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;
+}
+.pill-magenta{background:var(--magenta-soft);color:#ff7bbd;border:1px solid rgba(255,46,147,0.35)}
+.pill-amber{background:var(--amber-soft);color:#ffd15c;border:1px solid rgba(255,184,0,0.35)}
+.pill-cyan{background:var(--cyan-soft);color:#6ef0ff;border:1px solid rgba(0,229,255,0.35)}
+.pill-emerald{background:var(--emerald-soft);color:#5ff5bd;border:1px solid rgba(16,232,155,0.35)}
+.pill-purple{background:rgba(139,92,246,0.18);color:#c4b5fd;border:1px solid rgba(139,92,246,0.35)}
+.pill-danger{background:rgba(255,77,109,0.16);color:#ff8fa3;border:1px solid rgba(255,77,109,0.35)}
+
+/* Landing Hero */
+.hero{
+  display:grid;grid-template-columns:1.1fr 0.95fr;gap:32px;align-items:center;
+  padding:28px 0 42px;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:rgba(19,13,36,0.9);border:1px solid rgba(0,229,255,0.3);
+  color:var(--cyan);font-size:0.78rem;font-weight:700;letter-spacing:0.08em;margin-bottom:18px;
+}
+.pulse-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 10px var(--cyan);animation:pulseDot 1.6s infinite;
+}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.45}}
+.hero h1{
+  font-size:clamp(2.2rem,4.4vw,3.75rem);font-weight:900;line-height:1.06;
+  letter-spacing:-0.02em;margin-bottom:18px;
+}
+.hero h1 .grad{
+  background:linear-gradient(95deg,#fff 10%,var(--cyan) 48%,var(--magenta) 88%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{font-size:1.1rem;color:var(--text-muted);max-width:590px;margin-bottom:26px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.hero-demo-bar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:14px 16px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(255,184,0,0.09),rgba(255,46,147,0.09));
+  border:1px solid rgba(255,184,0,0.3);
+}
+.hero-demo-bar span{font-size:0.84rem;color:var(--text-muted)}
+
+/* Central Investigation Radar Scene */
+.scanner-stage{
+  position:relative;border-radius:22px;padding:22px;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,rgba(124,58,237,0.22),rgba(14,10,28,0.94) 72%);
+  border:1px solid rgba(0,229,255,0.28);
+  box-shadow:0 24px 60px rgba(0,0,0,0.65),inset 0 0 40px rgba(0,229,255,0.06);
+  min-height:430px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.scanner-topbar{display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--cyan);font-family:var(--font-mono);z-index:2}
+.radar-canvas{
+  position:relative;flex:1;display:grid;place-items:center;margin:14px 0;min-height:250px;
+}
+.radar-ring{
+  position:absolute;border-radius:50%;border:1px dashed rgba(0,229,255,0.24);
+  animation:spinSlow 26s linear infinite;
+}
+.radar-ring.r1{width:140px;height:140px}
+.radar-ring.r2{width:215px;height:215px;border-color:rgba(255,46,147,0.25);animation-direction:reverse;animation-duration:36s}
+.radar-ring.r3{width:290px;height:290px;border-color:rgba(255,184,0,0.2)}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.scan-beam{
+  position:absolute;width:270px;height:3px;
+  background:linear-gradient(90deg,transparent,var(--cyan),var(--magenta),transparent);
+  box-shadow:0 0 18px var(--cyan);
+  animation:scanSweep 3.2s ease-in-out infinite;
+}
+@keyframes scanSweep{0%,100%{transform:translateY(-95px);opacity:.45}50%{transform:translateY(95px);opacity:1}}
+.scanned-item-card{
+  position:relative;z-index:3;width:180px;padding:16px;border-radius:16px;
+  background:rgba(15,10,30,0.88);border:1px solid rgba(0,229,255,0.45);
+  text-align:center;box-shadow:0 0 32px rgba(0,229,255,0.18);
+}
+.scanned-item-card .tag{font-family:var(--font-mono);font-size:0.7rem;color:var(--amber);margin-top:6px}
+.data-node{
+  position:absolute;z-index:3;padding:7px 11px;border-radius:10px;
+  background:rgba(18,12,35,0.9);border:1px solid var(--border);
+  font-size:0.72rem;font-family:var(--font-mono);color:var(--text);
+  box-shadow:0 8px 20px rgba(0,0,0,0.4);
+  animation:floatNode 4s ease-in-out infinite;
+}
+.node-1{top:14px;left:10px;border-color:rgba(0,229,255,0.45);animation-delay:0s}
+.node-2{top:22px;right:10px;border-color:rgba(255,46,147,0.45);animation-delay:0.8s}
+.node-3{bottom:20px;left:14px;border-color:rgba(255,184,0,0.45);animation-delay:1.5s}
+.node-4{bottom:16px;right:14px;border-color:rgba(16,232,155,0.45);animation-delay:2.2s}
+@keyframes floatNode{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.scanner-timeline{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;z-index:2;
+}
+.stage-chip{
+  padding:8px 8px;border-radius:10px;background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);font-size:0.7rem;text-align:center;
+  color:var(--text-muted);transition:all .3s ease;
+}
+.stage-chip.lit{
+  background:rgba(0,229,255,0.14);border-color:rgba(0,229,255,0.5);
+  color:#fff;box-shadow:0 0 14px rgba(0,229,255,0.2);
+}
+
+/* Landing Sections */
+.section{margin-top:44px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.section-head h2{font-size:1.55rem;font-weight:800;letter-spacing:-0.01em}
+.section-head p{color:var(--text-muted);font-size:0.92rem;max-width:650px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.feature-card{
+  background:var(--panel-purple);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;transition:transform .2s ease,border-color .2s ease;position:relative;overflow:hidden;
+}
+.feature-card:hover{transform:translateY(-3px);border-color:var(--border-bright)}
+.feature-icon{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(255,46,147,0.2),rgba(0,229,255,0.15));
+  border:1px solid rgba(255,255,255,0.12);color:var(--cyan);
+}
+.feature-card h3{font-size:1rem;margin-bottom:8px}
+.feature-card p{font-size:0.86rem;color:var(--text-muted)}
+
+/* KPI Cards */
+.kpi-card{
+  background:linear-gradient(160deg,rgba(27,19,51,0.9),rgba(14,10,27,0.95));
+  border:1px solid var(--border);border-radius:var(--radius);padding:18px;
+  position:relative;overflow:hidden;
+}
+.kpi-card::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--magenta),var(--cyan));opacity:.65;
+}
+.kpi-label{font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em}
+.kpi-value{font-size:2rem;font-weight:900;margin:6px 0 4px;font-family:var(--font-mono)}
+.kpi-sub{font-size:0.76rem;color:var(--cyan)}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:0.82rem;font-weight:600;color:var(--text);display:flex;align-items:center;justify-content:space-between}
+.form-hint{font-size:0.73rem;color:var(--text-muted);font-weight:400}
+.input,.select,.textarea{
+  width:100%;padding:11px 13px;border-radius:11px;
+  background:rgba(8,6,18,0.82);border:1px solid var(--border);
+  color:var(--text);font-size:0.9rem;transition:border-color .2s,box-shadow .2s;
+}
+.input:focus,.select:focus,.textarea:focus{
+  outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,0.14);
+}
+.textarea{min-height:92px;resize:vertical}
+.upload-box{
+  border:1.5px dashed rgba(0,229,255,0.4);border-radius:14px;padding:18px;
+  background:rgba(0,229,255,0.04);text-align:center;cursor:pointer;transition:all .2s;
+}
+.upload-box:hover{background:rgba(0,229,255,0.09);border-color:var(--cyan)}
+.preview-wrap{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.preview-img{
+  width:96px;height:96px;border-radius:12px;object-fit:cover;
+  border:1px solid rgba(255,255,255,0.2);background:#000;
+}
+
+/* Tables / Lists / Item Cards */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.toolbar .input,.toolbar .select{width:auto;min-width:190px;flex:1}
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.item-card{
+  background:var(--panel-purple);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;display:flex;flex-direction:column;gap:12px;transition:all .2s ease;
+}
+.item-card:hover{border-color:rgba(0,229,255,0.4);transform:translateY(-2px)}
+.item-card-top{display:flex;gap:12px;align-items:flex-start}
+.item-thumb{
+  width:68px;height:68px;border-radius:12px;flex-shrink:0;overflow:hidden;
+  border:1px solid var(--border);background:linear-gradient(135deg,#1d1438,#0c0818);
+  display:grid;place-items:center;
+}
+.item-thumb img{width:100%;height:100%;object-fit:cover}
+.item-meta{font-size:0.78rem;color:var(--text-muted);display:flex;flex-direction:column;gap:3px}
+.item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,0.07)}
+
+/* Match Card & Breakdown */
+.match-card{
+  background:linear-gradient(145deg,rgba(25,17,48,0.92),rgba(13,9,25,0.95));
+  border:1px solid rgba(255,46,147,0.3);border-radius:var(--radius);padding:18px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.score-ring{
+  width:68px;height:68px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;
+  font-family:var(--font-mono);font-weight:900;font-size:1.05rem;
+  background:conic-gradient(var(--cyan) calc(var(--pct)*1%),rgba(255,255,255,0.08) 0);
+  position:relative;
+}
+.score-ring::before{
+  content:"";position:absolute;inset:6px;border-radius:50%;background:var(--panel-purple);
+}
+.score-ring span{position:relative;z-index:1}
+.bars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bar-col{background:rgba(255,255,255,0.03);padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,0.06)}
+.bar-label{font-size:0.68rem;color:var(--text-muted);display:flex;justify-content:space-between;margin-bottom:5px}
+.bar-track{height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--magenta),var(--cyan))}
+
+/* Autonomous Agent Workflow */
+.agent-stages{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0;
+}
+.agent-stage{
+  padding:14px 10px;border-radius:12px;text-align:center;
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  transition:all .3s ease;position:relative;
+}
+.agent-stage.active{
+  border-color:var(--cyan);background:rgba(0,229,255,0.12);
+  box-shadow:0 0 22px rgba(0,229,255,0.25);transform:translateY(-2px);
+}
+.agent-stage.done{
+  border-color:var(--emerald);background:rgba(16,232,155,0.1);
+}
+.agent-stage .idx{font-family:var(--font-mono);font-size:0.7rem;color:var(--amber);margin-bottom:4px}
+.agent-stage .lbl{font-size:0.72rem;font-weight:800;letter-spacing:0.04em}
+.agent-log{
+  background:#07050e;border:1px solid var(--border);border-radius:12px;
+  padding:14px;font-family:var(--font-mono);font-size:0.78rem;
+  max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;
+}
+.log-line{color:var(--text-muted)}
+.log-line .ts{color:var(--amber);margin-right:8px}
+.log-line.ok{color:var(--emerald)}
+.log-line.info{color:var(--cyan)}
+.log-line.alert{color:#ff85c0}
+
+/* Case Timeline */
+.timeline{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:16px;
+}
+.t-step{
+  padding:14px 10px;border-radius:12px;border:1px solid var(--border);
+  background:rgba(255,255,255,0.025);text-align:center;position:relative;
+}
+.t-step.done{border-color:var(--emerald);background:rgba(16,232,155,0.1)}
+.t-step.current{border-color:var(--amber);background:rgba(255,184,0,0.12);box-shadow:0 0 18px rgba(255,184,0,0.18)}
+.t-dot{
+  width:24px;height:24px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;
+  font-size:0.72rem;font-weight:800;background:rgba(255,255,255,0.08);
+}
+.t-step.done .t-dot{background:var(--emerald);color:#041e14}
+.t-step.current .t-dot{background:var(--amber);color:#1a1000}
+
+/* Dashboard Tabs */
+.dash-layout{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+.dash-sidebar{
+  background:var(--panel-purple);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:84px;
+}
+.dash-tab{
+  text-align:left;padding:10px 12px;border-radius:10px;font-size:0.86rem;font-weight:600;
+  color:var(--text-muted);display:flex;align-items:center;justify-content:space-between;transition:all .18s;
+}
+.dash-tab:hover{background:rgba(255,255,255,0.05);color:var(--text)}
+.dash-tab.active{background:linear-gradient(90deg,rgba(255,46,147,0.2),rgba(0,229,255,0.1));color:#fff;border:1px solid rgba(255,46,147,0.35)}
+.dash-pane{display:none}
+.dash-pane.active{display:block}
+
+/* Chatbot */
+.chat-fab{
+  position:fixed;right:22px;bottom:22px;z-index:95;
+  height:56px;padding:0 18px;border-radius:999px;
+  background:linear-gradient(135deg,var(--magenta),#7c3aed);color:#fff;font-weight:800;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 10px 30px rgba(255,46,147,0.45);
+}
+.chat-panel{
+  position:fixed;right:22px;bottom:90px;z-index:96;width:min(390px,calc(100vw - 28px));
+  height:510px;border-radius:18px;overflow:hidden;
+  background:rgba(14,10,28,0.96);backdrop-filter:blur(20px);
+  border:1px solid rgba(0,229,255,0.4);box-shadow:0 24px 60px rgba(0,0,0,0.75);
+  display:flex;flex-direction:column;
+}
+.chat-head{
+  padding:14px 16px;background:linear-gradient(90deg,rgba(255,46,147,0.22),rgba(0,229,255,0.16));
+  border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;
+}
+.chat-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 13px;border-radius:13px;font-size:0.84rem;line-height:1.45}
+.msg.bot{align-self:flex-start;background:var(--panel-elevated);border:1px solid var(--border)}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--magenta),#7c3aed);color:#fff}
+.chat-quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid rgba(255,255,255,0.06)}
+.quick-chip{
+  font-size:0.72rem;padding:5px 9px;border-radius:999px;
+  background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);color:var(--cyan);
+}
+.chat-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border)}
+
+/* Modal & Toast */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:110;background:rgba(3,2,8,0.78);backdrop-filter:blur(6px);
+  display:grid;place-items:center;padding:18px;
+}
+.modal{
+  width:min(740px,100%);max-height:90vh;overflow-y:auto;
+  background:var(--panel-purple);border:1px solid rgba(0,229,255,0.38);
+  border-radius:20px;padding:24px;box-shadow:0 30px 70px rgba(0,0,0,0.8);
+}
+.toast-stack{position:fixed;top:76px;right:20px;z-index:120;display:flex;flex-direction:column;gap:10px;max-width:360px}
+.toast{
+  padding:12px 16px;border-radius:12px;background:rgba(17,12,34,0.96);
+  border:1px solid var(--cyan);box-shadow:0 12px 30px rgba(0,0,0,0.6);
+  font-size:0.84rem;display:flex;align-items:flex-start;gap:10px;animation:fadeUp .25s ease;
+}
+.empty-state{
+  text-align:center;padding:38px 20px;border:1px dashed var(--border);border-radius:16px;color:var(--text-muted);
+}
+
+/* Responsive */
+@media(max-width:1080px){
+  .hero{grid-template-columns:1fr}
+  .grid-5{grid-template-columns:repeat(3,1fr)}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .agent-stages,.timeline{grid-template-columns:repeat(3,1fr)}
+  .dash-layout{grid-template-columns:1fr}
+  .dash-sidebar{position:static;flex-direction:row;flex-wrap:wrap}
+}
+@media(max-width:760px){
+  .nav-links{
+    display:none;position:absolute;top:65px;left:0;right:0;
+    background:rgba(10,7,22,0.98);border-bottom:1px solid var(--border);
+    padding:14px 20px;flex-direction:column;align-items:stretch;
+  }
+  .nav-links.open{display:flex}
+  .mobile-toggle{display:grid}
+  .grid-3,.grid-2,.form-grid,.bars{grid-template-columns:1fr}
+  .grid-5,.grid-4{grid-template-columns:repeat(2,1fr)}
+  .agent-stages,.timeline,.scanner-timeline{grid-template-columns:repeat(2,1fr)}
+  .brand-sub{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="App.navigate('landing')" role="button" tabindex="0" aria-label="Go to Landing Page">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path><path d="M11 8v6M8 11h6"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">NEXUS FIND AI <span class="brand-badge">DETECTIVE v1.0</span></div>
+        <span class="brand-sub">Every Missing Item Has a Digital Detective.</span>
+      </div>
+    </div>
+
+    <nav class="nav-links" id="mainNav" aria-label="Main Navigation">
+      <button class="nav-btn active" data-view="landing" onclick="App.navigate('landing')">Home</button>
+      <button class="nav-btn" data-view="report-lost" onclick="App.navigate('report-lost')">Report Lost</button>
+      <button class="nav-btn" data-view="report-found" onclick="App.navigate('report-found')">Report Found</button>
+      <button class="nav-btn" data-view="agent" onclick="App.navigate('agent')">AI Detective</button>
+      <button class="nav-btn" data-view="dashboard" onclick="App.navigate('dashboard')">Command Center</button>
+      <button class="nav-btn" data-view="tracker" onclick="App.navigate('tracker')">Case Tracker</button>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn btn-amber btn-sm" onclick="App.startHackathonDemo()" title="Run Live AI Investigation Demo">
+        <span>Live Demo</span>
+      </button>
+      <button class="icon-btn" onclick="App.openNotifications()" aria-label="Notifications" title="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <span class="notif-count hidden" id="notifBadge">0</span>
+      </button>
+      <button class="icon-btn mobile-toggle" onclick="document.getElementById('mainNav').classList.toggle('open')" aria-label="Toggle Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="app-shell">
+  <!-- ==================== LANDING VIEW ==================== -->
+  <section id="view-landing" class="view active">
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><span class="pulse-dot"></span> AUTONOMOUS RECOVERY INTELLIGENCE &bull; LOCAL HEURISTIC ENGINE</div>
+        <h1>LOST SOMETHING?<br><span class="grad">LET INTELLIGENCE FIND IT.</span></h1>
+        <p class="hero-sub">An autonomous AI detective that connects missing belongings with their rightful owners.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary btn-lg" onclick="App.navigate('report-lost')">[ REPORT LOST ITEM ]</button>
+          <button class="btn btn-cyan btn-lg" onclick="App.navigate('report-found')">[ REPORT FOUND ITEM ]</button>
+        </div>
+        <div class="hero-demo-bar">
+          <button class="btn btn-amber" onclick="App.startHackathonDemo()">START LIVE AI INVESTIGATION</button>
+          <span>Hackathon Mode: Watch autonomous matching, secret verification &amp; recovery on sample cases.</span>
+        </div>
+      </div>
+
+      <div class="scanner-stage" aria-label="AI Investigation Visualization">
+        <div class="scanner-topbar">
+          <span>NEXUS.LAB // SCANNER ACTIVE</span>
+          <span id="heroStageStatus">STAGE: SCANNING EVIDENCE</span>
+        </div>
+        <div class="radar-canvas">
+          <div class="radar-ring r3"></div>
+          <div class="radar-ring r2"></div>
+          <div class="radar-ring r1"></div>
+          <div class="scan-beam"></div>
+          <div class="data-node node-1" id="heroNode1">COLOR: OBSIDIAN #181A22</div>
+          <div class="data-node node-2" id="heroNode2">ZONE: COLLEGE LIBRARY</div>
+          <div class="data-node node-3" id="heroNode3">TIME DELTA: 2.5 HRS</div>
+          <div class="data-node node-4" id="heroNode4">MATCH SCORE: 91 / 100</div>
+          <div class="scanned-item-card">
+            <svg width="58" height="58" viewBox="0 0 64 64" fill="none" stroke="var(--cyan)" stroke-width="2">
+              <rect x="18" y="16" width="28" height="36" rx="8" fill="rgba(0,229,255,0.08)"></rect>
+              <path d="M24 16v-3a8 8 0 0 1 16 0v3"></path>
+              <rect x="23" y="28" width="18" height="12" rx="3" stroke="var(--magenta)"></rect>
+              <circle cx="32" cy="23" r="2" fill="var(--amber)" stroke="none"></circle>
+            </svg>
+            <div style="font-weight:800;font-size:0.86rem;margin-top:4px" id="heroScanLabel">Black Backpack</div>
+            <div class="tag" id="heroScanId">CASE NX-DEMO-BP01</div>
+          </div>
+        </div>
+        <div class="scanner-timeline" id="heroScannerSteps">
+          <div class="stage-chip lit">1. Scanning Item</div>
+          <div class="stage-chip">2. Analyzing Signals</div>
+          <div class="stage-chip">3. Match Discovered</div>
+          <div class="stage-chip">4. Verified Recovery</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Stats Strip -->
+    <div class="section">
+      <div class="section-head">
+        <div>
+          <h2>Recovery Statistics (Live Storage)</h2>
+          <p>Real-time telemetry computed from stored sample and user-submitted investigation records.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="App.navigate('dashboard')">Open Command Center &rarr;</button>
+      </div>
+      <div class="grid-5" id="landingKpis"></div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="section">
+      <div class="section-head">
+        <div>
+          <h2>How It Works</h2>
+          <p>Four disciplined investigation phases from intake to verified handoff.</p>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="feature-card">
+          <div class="feature-icon">01</div>
+          <h3>Intake &amp; Compression</h3>
+          <p>Submit lost or found details with browser-compressed photos and private identifying attributes.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">02</div>
+          <h3>Multi-Signal Analysis</h3>
+          <p>The Nexus Engine extracts color histograms, keywords, category compatibility, location, and time proximity.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">03</div>
+          <h3>Secret Ownership Gate</h3>
+          <p>Claimants answer targeted verification prompts while hidden evidence stays sealed from the other party.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">04</div>
+          <h3>Tracked Recovery</h3>
+          <p>Only after explicit verification approval does Nexus unlock recovery confirmation and close the case.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech & Smart Matching & Verification & Why -->
+    <div class="section grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">AI Investigation Technology</div>
+          <span class="pill pill-cyan">Client-Side Visual + NLP</span>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px">
+          Built to run instantaneously in any modern browser without mandatory servers or paid keys. Uploaded images are resized via HTML5 Canvas and profiled into RGB color distributions and luminance fingerprints, paired with a clean <span class="mono">NexusModelAdapter</span> hook for future external Vision/LLM APIs.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="pill pill-purple">Canvas RGB Histogram</span>
+          <span class="pill pill-magenta">Token + Synonym Matcher</span>
+          <span class="pill pill-amber">Temporal Decay Curve</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Smart Matching &amp; Ownership Verification</div>
+          <span class="pill pill-amber">Zero Auto-Claim Guarantee</span>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px">
+          Weighted scoring (0–100) evaluates Visual (25%), Description (30%), Category (15%), Location (15%), and Time (15%). The autonomous agent flags top candidates, never auto-declaring ownership, and requires hidden-detail verification before recovery.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="pill pill-emerald">Hidden Finder Notes</span>
+          <span class="pill pill-cyan">Manual Review Workflow</span>
+          <span class="pill pill-magenta">Audit Trail</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section card">
+      <div class="card-header">
+        <div class="card-title">Why NEXUS FIND AI?</div>
+        <span class="pill pill-magenta">Hackathon Edition</span>
+      </div>
+      <div class="grid-3">
+        <div>
+          <h4 style="margin-bottom:6px;color:var(--cyan)">Beyond Notice Boards</h4>
+          <p style="font-size:0.86rem;color:var(--text-muted)">Traditional portals dump posts into static feeds. Nexus actively investigates every new record against your entire repository.</p>
+        </div>
+        <div>
+          <h4 style="margin-bottom:6px;color:var(--amber)">Privacy-First Verification</h4>
+          <p style="font-size:0.86rem;color:var(--text-muted)">Sensitive found-item markers stay masked from claimants so impostors cannot guess identifying traits.</p>
+        </div>
+        <div>
+          <h4 style="margin-bottom:6px;color:var(--magenta)">Transparent Explainability</h4>
+          <p style="font-size:0.86rem;color:var(--text-muted)">Every match displays exact factor weights and heuristic reasoning—never a black-box guess.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== REPORT LOST VIEW ==================== -->
+  <section id="view-report-lost" class="view">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Report Lost Item <span class="pill pill-magenta">Investigation Intake</span></div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px">File a missing-belonging dossier. Nexus will compress your photo, generate a unique Investigation ID, and launch matching immediately.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="App.prefillSampleLost()">Fill Realistic Sample</button>
+      </div>
+      <form id="lostForm" class="form-grid" onsubmit="App.submitLostForm(event)">
+        <div class="form-group">
+          <label class="form-label" for="lostName">Item Name *</label>
+          <input class="input" id="lostName" required maxlength="90" placeholder="e.g., Matte Black Laptop Backpack">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lostCategory">Category *</label>
+          <select class="select" id="lostCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lostLocation">Last Seen Location *</label>
+          <input class="input" id="lostLocation" required maxlength="100" placeholder="e.g., College Library, 2nd Floor Quiet Zone">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lostColor">Item Color *</label>
+          <input class="input" id="lostColor" required maxlength="50" placeholder="e.g., Black / Charcoal">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lostDate">Date Lost *</label>
+          <input class="input" id="lostDate" type="date" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lostTime">Approximate Time *</label>
+          <input class="input" id="lostTime" type="time" required>
+        </div>
+        <div class="form-group full">
+          <label class="form-label" for="lostDesc">Description * <span class="form-hint">Include brand, material, size, contents</span></label>
+          <textarea class="textarea" id="lostDesc" required maxlength="600" placeholder="Describe the item clearly so our intelligence engine can match attributes..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label" for="lostFeatures">Distinctive Features / Private Verification Clue * <span class="form-hint">Used for ownership verification</span></label>
+          <input class="input" id="lostFeatures" required maxlength="240" placeholder="e.g., Silver zipper pull missing on front pocket, NASA sticker inside">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Item Photograph <span class="form-hint">Compressed automatically in browser (&lt;60 KB)</span></label>
+          <label class="upload-box" for="lostPhoto">
+            <input type="file" id="lostPhoto" accept="image/*" class="sr-only" onchange="App.handleImageUpload(this,'lost')">
+            <div style="font-weight:700;color:var(--cyan)">Click to upload or replace item image</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">PNG, JPG, WebP supported &bull; Analyzed locally for visual color &amp; luminance signature</div>
+          </label>
+          <div id="lostPhotoPreview" class="preview-wrap hidden"></div>
+        </div>
+        <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:12px">
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('lostForm').reset();App.clearUpload('lost')">Reset Form</button>
+          <button type="submit" class="btn btn-primary btn-lg">Submit &amp; Launch Investigation</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== REPORT FOUND VIEW ==================== -->
+  <section id="view-report-found" class="view">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Report Found Item <span class="pill pill-cyan">Custody Intake</span></div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px">Log a recovered item. Sensitive details are stored privately and masked from claimants until verification.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="App.prefillSampleFound()">Fill Realistic Sample</button>
+      </div>
+      <form id="foundForm" class="form-grid" onsubmit="App.submitFoundForm(event)">
+        <div class="form-group">
+          <label class="form-label" for="foundName">Item Name *</label>
+          <input class="input" id="foundName" required maxlength="90" placeholder="e.g., Dark Backpack">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="foundCategory">Category *</label>
+          <select class="select" id="foundCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="foundLocation">Found Location *</label>
+          <input class="input" id="foundLocation" required maxlength="100" placeholder="e.g., Library Entrance Desk">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="foundColor">Observed Color *</label>
+          <input class="input" id="foundColor" required maxlength="50" placeholder="e.g., Dark Grey / Black">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="foundDate">Date Found *</label>
+          <input class="input" id="foundDate" type="date" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="foundTime">Approximate Time *</label>
+          <input class="input" id="foundTime" type="time" required>
+        </div>
+        <div class="form-group full">
+          <label class="form-label" for="foundDesc">Public Description * <span class="form-hint">Avoid revealing secret marks here</span></label>
+          <textarea class="textarea" id="foundDesc" required maxlength="600" placeholder="Describe general appearance, size, and condition..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="foundCharacteristics">Visible Characteristics *</label>
+          <input class="input" id="foundCharacteristics" required maxlength="240" placeholder="e.g., Padded laptop sleeve, dual side bottle pockets">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="foundSecret">Private Verification Detail (Masked) * <span class="form-hint">Kept hidden from claimants</span></label>
+          <input class="input" id="foundSecret" required maxlength="240" placeholder="e.g., Small sticker or serial ending 492 inside pocket">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Found Item Photograph <span class="form-hint">Compressed automatically in browser</span></label>
+          <label class="upload-box" for="foundPhoto">
+            <input type="file" id="foundPhoto" accept="image/*" class="sr-only" onchange="App.handleImageUpload(this,'found')">
+            <div style="font-weight:700;color:var(--cyan)">Click to upload found item photo</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Stored locally as compressed thumbnail + visual color vector</div>
+          </label>
+          <div id="foundPhotoPreview" class="preview-wrap hidden"></div>
+        </div>
+        <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:12px">
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('foundForm').reset();App.clearUpload('found')">Reset Form</button>
+          <button type="submit" class="btn btn-cyan btn-lg">Register Found Item &amp; Scan Matches</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== AUTONOMOUS DETECTIVE AGENT VIEW ==================== -->
+  <section id="view-agent" class="view">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Autonomous Detective Agent <span class="pill pill-amber">Agentic Workflow</span></div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px">Select a target lost report or run a full sweep. The detective investigates attributes, ranks candidates, and initiates verification—never auto-declaring ownership.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <select class="select" id="agentTargetSelect" style="min-width:240px"></select>
+          <button class="btn btn-primary" id="runInvestigationBtn" onclick="App.runAutonomousInvestigation()">RUN INVESTIGATION</button>
+        </div>
+      </div>
+
+      <div class="agent-stages" id="agentStages">
+        <div class="agent-stage" data-stage="0"><div class="idx">01</div><div class="lbl">[ REPORT RECEIVED ]</div></div>
+        <div class="agent-stage" data-stage="1"><div class="idx">02</div><div class="lbl">[ ANALYZING EVIDENCE ]</div></div>
+        <div class="agent-stage" data-stage="2"><div class="idx">03</div><div class="lbl">[ SEARCHING DATABASE ]</div></div>
+        <div class="agent-stage" data-stage="3"><div class="idx">04</div><div class="lbl">[ MATCH DETECTED ]</div></div>
+        <div class="agent-stage" data-stage="4"><div class="idx">05</div><div class="lbl">[ VERIFYING OWNERSHIP ]</div></div>
+        <div class="agent-stage" data-stage="5"><div class="idx">06</div><div class="lbl">[ RECOVERY IN PROGRESS ]</div></div>
+      </div>
+
+      <div class="agent-log" id="agentLog" aria-live="polite">
+        <div class="log-line info"><span class="ts">[READY]</span> Nexus Autonomous Detective standing by. Click "RUN INVESTIGATION" to analyze records.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div>
+          <h2>Investigation Findings &amp; Ranked Matches</h2>
+          <p>Results calculated by the local heuristic Intelligence Engine (0–100 weighted confidence).</p>
+        </div>
+      </div>
+      <div id="agentMatchResults" class="grid-2"></div>
+    </div>
+  </section>
+
+  <!-- ==================== COMMAND CENTER DASHBOARD VIEW ==================== -->
+  <section id="view-dashboard" class="view">
+    <div class="grid-5" id="dashKpis" style="margin-bottom:20px"></div>
+
+    <div class="dash-layout">
+      <aside class="dash-sidebar" aria-label="Dashboard Sections">
+        <button class="dash-tab active" data-tab="overview" onclick="App.switchDashTab('overview')">Overview &amp; Analytics</button>
+        <button class="dash-tab" data-tab="my-reports" onclick="App.switchDashTab('my-reports')">My Reports <span class="pill pill-magenta" id="cntMyReports">0</span></button>
+        <button class="dash-tab" data-tab="lost-items" onclick="App.switchDashTab('lost-items')">Lost Items <span class="pill pill-purple" id="cntLost">0</span></button>
+        <button class="dash-tab" data-tab="found-items" onclick="App.switchDashTab('found-items')">Found Items <span class="pill pill-cyan" id="cntFound">0</span></button>
+        <button class="dash-tab" data-tab="smart-matches" onclick="App.switchDashTab('smart-matches')">Smart Matches <span class="pill pill-amber" id="cntMatches">0</span></button>
+        <button class="dash-tab" data-tab="history" onclick="App.switchDashTab('history')">Investigation History</button>
+        <button class="dash-tab" data-tab="notifications" onclick="App.switchDashTab('notifications')">Notifications <span class="pill pill-magenta" id="cntNotif">0</span></button>
+        <button class="dash-tab" data-tab="settings" onclick="App.switchDashTab('settings')">Settings &amp; Data</button>
+      </aside>
+
+      <div>
+        <!-- Overview -->
+        <div class="dash-pane active" id="pane-overview">
+          <div class="grid-2" style="margin-bottom:18px">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Category Breakdown</div><span class="pill pill-cyan">Live Telemetry</span></div>
+              <div id="chartCategories"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Match Confidence Distribution</div><span class="pill pill-magenta">Heuristic Engine</span></div>
+              <div id="chartConfidence"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Active High-Confidence Investigations</div>
+              <button class="btn btn-primary btn-sm" onclick="App.recomputeAllMatches(true)">Re-scan All Records</button>
+            </div>
+            <div id="overviewTopMatches" class="grid-2"></div>
+          </div>
+        </div>
+
+        <!-- My Reports -->
+        <div class="dash-pane" id="pane-my-reports">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">My Submitted Reports <span class="pill pill-emerald">USER DATA</span></div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary btn-sm" onclick="App.navigate('report-lost')">+ Report Lost</button>
+                <button class="btn btn-cyan btn-sm" onclick="App.navigate('report-found')">+ Report Found</button>
+              </div>
+            </div>
+            <div id="myReportsGrid" class="item-grid"></div>
+          </div>
+        </div>
+
+        <!-- Lost Items -->
+        <div class="dash-pane" id="pane-lost-items">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Lost Items Registry</div></div>
+            <div class="toolbar">
+              <input class="input" id="filterLostQuery" placeholder="Search lost items, IDs, locations..." oninput="App.renderItems('lost')">
+              <select class="select" id="filterLostCat" onchange="App.renderItems('lost')"></select>
+              <select class="select" id="filterLostOrigin" onchange="App.renderItems('lost')">
+                <option value="all">All Sources (User + Demo)</option>
+                <option value="user">User Submitted Only</option>
+                <option value="demo">Hackathon Demo Only</option>
+              </select>
+            </div>
+            <div id="lostItemsGrid" class="item-grid"></div>
+          </div>
+        </div>
+
+        <!-- Found Items -->
+        <div class="dash-pane" id="pane-found-items">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Found Items Registry</div><span class="pill pill-amber">Secret Details Protected</span></div>
+            <div class="toolbar">
+              <input class="input" id="filterFoundQuery" placeholder="Search found items, IDs, locations..." oninput="App.renderItems('found')">
+              <select class="select" id="filterFoundCat" onchange="App.renderItems('found')"></select>
+              <select class="select" id="filterFoundOrigin" onchange="App.renderItems('found')">
+                <option value="all">All Sources (User + Demo)</option>
+                <option value="user">User Submitted Only</option>
+                <option value="demo">Hackathon Demo Only</option>
+              </select>
+            </div>
+            <div id="foundItemsGrid" class="item-grid"></div>
+          </div>
+        </div>
+
+        <!-- Smart Matches -->
+        <div class="dash-pane" id="pane-smart-matches">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Smart AI Matches &amp; Secret Verification</div>
+              <select class="select" id="filterMatchStatus" style="width:auto" onchange="App.renderMatches()">
+                <option value="all">All Match Statuses</option>
+                <option value="Verification pending">Verification pending</option>
+                <option value="Verification successful">Verification successful</option>
+                <option value="Verification unsuccessful">Verification unsuccessful</option>
+                <option value="Manual review required">Manual review required</option>
+                <option value="Recovered">Recovered</option>
+              </select>
+            </div>
+            <div id="smartMatchesGrid" class="grid-2"></div>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div class="dash-pane" id="pane-history">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Investigation History &amp; Recovery Ledger</div></div>
+            <div id="historyList" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="dash-pane" id="pane-notifications">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Smart Notification Center</div>
+              <button class="btn btn-ghost btn-sm" onclick="App.markAllNotificationsRead()">Mark All Read</button>
+            </div>
+            <div id="notifList" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="dash-pane" id="pane-settings">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Settings, Demo Controls &amp; API Architecture</div></div>
+            <div class="grid-2">
+              <div class="feature-card">
+                <h3>Demo User Profile</h3>
+                <p style="margin-bottom:12px">Stored locally in <span class="mono">localStorage</span>. No passwords or sensitive credentials are stored.</p>
+                <div class="form-group" style="margin-bottom:10px">
+                  <label class="form-label" for="settingUserName">Investigator Display Name</label>
+                  <input class="input" id="settingUserName" maxlength="60">
+                </div>
+                <div class="form-group" style="margin-bottom:12px">
+                  <label class="form-label" for="settingCampus">Default Zone / Campus</label>
+                  <input class="input" id="settingCampus" maxlength="80">
+                </div>
+                <button class="btn btn-cyan btn-sm" onclick="App.saveSettings()">Save Profile</button>
+              </div>
+              <div class="feature-card">
+                <h3>Data Management &amp; Reset</h3>
+                <p style="margin-bottom:12px">Export a JSON snapshot or reset the hackathon sample dataset cleanly.</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <button class="btn btn-ghost btn-sm" onclick="App.exportData()">Export JSON Backup</button>
+                  <button class="btn btn-amber btn-sm" onclick="App.confirmResetDemo()">Reset Demo Data</button>
+                  <button class="btn btn-danger btn-sm" onclick="App.confirmClearUserData()">Clear User Reports</button>
+                </div>
+                <div style="margin-top:14px;font-size:0.78rem;color:var(--text-muted)">
+                  <strong>External AI Adapter Hook:</strong> <span class="mono">window.NexusModelAdapter</span> is exposed for connecting future Vision / LLM endpoints without altering UI workflows.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CASE TRACKER VIEW ==================== -->
+  <section id="view-tracker" class="view">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Case Tracking &amp; Investigation Timeline</div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px">Enter any Lost ID (<span class="mono">NX-L-...</span>), Found ID (<span class="mono">NX-F-...</span>), or Match Case ID (<span class="mono">CASE-...</span>) to inspect live status.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="input" id="trackerSearchInput" placeholder="Enter Case / Item ID (e.g., NX-L-DEMO-BP01 or CASE-DEMO-01)">
+        <button class="btn btn-primary" onclick="App.searchCase()">Track Case</button>
+      </div>
+      <div id="trackerQuickPills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px"></div>
+      <div id="trackerResult"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Floating Detective Chatbot -->
+<button class="chat-fab" onclick="App.toggleChat()" aria-label="Open NEXUS AI Detective Assistant">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+  <span>NEXUS &ndash; AI Detective</span>
+</button>
+
+<div class="chat-panel hidden" id="chatPanel" role="dialog" aria-label="NEXUS AI Detective Chatbot">
+  <div class="chat-head">
+    <div>
+      <div style="font-weight:800;font-size:0.92rem">NEXUS &ndash; Your AI Detective</div>
+      <div style="font-size:0.7rem;color:var(--cyan)">Rule-Based Investigation Assistant (Local)</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="App.toggleChat()">Close</button>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="chat-quick">
+    <button class="quick-chip" onclick="App.askBot('How do I report a lost item?')">Report lost</button>
+    <button class="quick-chip" onclick="App.askBot('How does verification work?')">Verification</button>
+    <button class="quick-chip" onclick="App.askBot('Check my investigation progress')">My progress</button>
+    <button class="quick-chip" onclick="App.askBot('Show top matches')">Top matches</button>
+  </div>
+  <form class="chat-input-row" onsubmit="event.preventDefault();App.sendChatInput()">
+    <input class="input" id="chatInput" placeholder="Ask NEXUS about cases, matching, recovery...">
+    <button class="btn btn-cyan btn-sm" type="submit">Send</button>
+  </form>
+</div>
+
+<!-- Modal Host -->
+<div class="modal-backdrop hidden" id="modalBackdrop" onclick="if(event.target===this)App.closeModal()">
+  <div class="modal" id="modalContent" role="dialog" aria-modal="true"></div>
+</div>
+
+<!-- Toast Stack -->
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "nexus_find_ai_state_v1";
+  const CATEGORIES = [
+    "Electronics & Phones",
+    "Bags & Backpacks",
+    "Wallets & ID Cards",
+    "Keys & Access Badges",
+    "Bottles & Drinkware",
+    "Books & Documents",
+    "Wearables & Jewelry",
+    "Other Personal Items"
+  ];
+
+  // Clean Integration Point for Future Real Vision & LLM APIs
+  const NexusModelAdapter = {
+    mode: "local-heuristic",
+    async analyzeImage(dataUrl, fallbackColor) {
+      return LocalEngine.extractVisualSignature(dataUrl, fallbackColor);
+    },
+    async evaluateMatch(lostItem, foundItem) {
+      return LocalEngine.scorePair(lostItem, foundItem);
+    },
+    configureExternalEndpoint(config) {
+      // Reserved hook for future REST/Vision/LLM backend integration
+      this.externalConfig = config || null;
+      return { configured: Boolean(config), mode: this.mode };
+    }
+  };
+  window.NexusModelAdapter = NexusModelAdapter;
+
+  // XSS-safe escaping
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function nowIso() {
+    return new Date().toISOString();
+  }
+
+  function genId(prefix) {
+    const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const ts = Date.now().toString(36).slice(-4).toUpperCase();
+    return `${prefix}-${ts}${rnd}`;
+  }
+
+  function formatDateTime(d, t) {
+    if (!d) return "Unknown date";
+    return t ? `${d} @ ${t}` : d;
+  }
+
+  // ==================== LOCAL INTELLIGENCE ENGINE ====================
+  const COLOR_MAP = {
+    black: [22, 22, 28], dark: [36, 36, 46], charcoal: [52, 54, 62],
+    white: [238, 240, 245], silver: [188, 194, 205], grey: [130, 134, 145], gray: [130, 134, 145],
+    blue: [44, 108, 225], navy: [24, 48, 108], cyan: [25, 205, 235], teal: [25, 165, 165],
+    red: [215, 48, 68], crimson: [185, 28, 52], pink: [235, 80, 165], magenta: [230, 45, 145],
+    green: [42, 175, 96], olive: [110, 128, 56], yellow: [235, 195, 35], gold: [215, 168, 45],
+    amber: [240, 162, 25], orange: [235, 118, 35], purple: [135, 72, 215], brown: [122, 78, 48]
+  };
+
+  const SYNONYMS = {
+    dark: "black", charcoal: "black", obsidian: "black", ebony: "black",
+    cellphone: "phone", smartphone: "phone", mobile: "phone", iphone: "phone", android: "phone",
+    bag: "backpack", rucksack: "backpack", knapsack: "backpack", pack: "backpack",
+    flask: "bottle", tumbler: "bottle", hydroflask: "bottle", thermos: "bottle",
+    id: "card", badge: "card", identity: "card", student: "card", license: "card",
+    entrance: "library", lobby: "entrance", hallway: "corridor", cafe: "cafeteria", canteen: "cafeteria"
+  };
+
+  const ZONE_GROUPS = [
+    ["library", "reading", "study", "book", "quiet", "entrance"],
+    ["cafeteria", "cafe", "dining", "food", "canteen", "union"],
+    ["lab", "science", "engineering", "computer", "auditorium", "hall"],
+    ["gym", "stadium", "court", "fitness", "locker", "sports"],
+    ["parking", "bus", "shuttle", "gate", "station", "plaza"]
+  ];
+
+  const CATEGORY_COMPAT = {
+    "Electronics & Phones": ["Wearables & Jewelry", "Other Personal Items"],
+    "Bags & Backpacks": ["Books & Documents", "Other Personal Items"],
+    "Wallets & ID Cards": ["Keys & Access Badges", "Bags & Backpacks"],
+    "Keys & Access Badges": ["Wallets & ID Cards"],
+    "Bottles & Drinkware": ["Other Personal Items"]
+  };
+
+  const LocalEngine = {
+    colorNameToRgb(text) {
+      const words = String(text || "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+      const hits = words.map(w => COLOR_MAP[w]).filter(Boolean);
+      if (!hits.length) return [120, 120, 135];
+      const avg = [0, 0, 0];
+      hits.forEach(rgb => { avg[0] += rgb[0]; avg[1] += rgb[1]; avg[2] += rgb[2]; });
+      return avg.map(v => Math.round(v / hits.length));
+    },
+
+    async extractVisualSignature(dataUrl, fallbackColor) {
+      if (!dataUrl || typeof document === "undefined") {
+        const rgb = this.colorNameToRgb(fallbackColor);
+        return { rgb, brightness: Math.round((rgb[0] + rgb[1] + rgb[2]) / 3), aspect: 1, hasImage: false };
+      }
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement("canvas");
+            c.width = 24; c.height = 24;
+            const ctx = c.getContext("2d");
+            ctx.drawImage(img, 0, 0, 24, 24);
+            const data = ctx.getImageData(0, 0, 24, 24).data;
+            let r = 0, g = 0, b = 0, n = data.length / 4;
+            for (let i = 0; i < data.length; i += 4) {
+              r += data[i]; g += data[i + 1]; b += data[i + 2];
+            }
+            const rgb = [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+            const brightness = Math.round((rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114));
+            resolve({ rgb, brightness, aspect: +(img.width / Math.max(1, img.height)).toFixed(2), hasImage: true });
+          } catch {
+            const rgb = this.colorNameToRgb(fallbackColor);
+            resolve({ rgb, brightness: 100, aspect: 1, hasImage: false });
+          }
+        };
+        img.onerror = () => {
+          const rgb = this.colorNameToRgb(fallbackColor);
+          resolve({ rgb, brightness: 100, aspect: 1, hasImage: false });
+        };
+        img.src = dataUrl;
+      });
+    },
+
+    tokenize(text) {
+      const stop = new Set(["the", "and", "with", "for", "from", "near", "that", "this", "was", "has", "have", "into", "item", "lost", "found"]);
+      return String(text || "")
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter(w => w.length > 1 && !stop.has(w))
+        .map(w => SYNONYMS[w] || w);
+    },
+
+    visualScore(lost, found) {
+      const v1 = lost.visualSig || { rgb: this.colorNameToRgb(lost.color), brightness: 90, hasImage: false };
+      const v2 = found.visualSig || { rgb: this.colorNameToRgb(found.color), brightness: 90, hasImage: false };
+      const dist = Math.hypot(v1.rgb[0] - v2.rgb[0], v1.rgb[1] - v2.rgb[1], v1.rgb[2] - v2.rgb[2]);
+      const rgbSim = Math.max(0, 1 - dist / 441.67);
+      const c1 = this.tokenize(lost.color);
+      const c2 = this.tokenize(found.color);
+      const colorOverlap = c1.some(t => c2.includes(t)) ? 1 : 0.35;
+      const modeBonus = (v1.hasImage && v2.hasImage) ? 0.08 : 0;
+      return Math.min(100, Math.round((rgbSim * 0.72 + colorOverlap * 0.28 + modeBonus) * 100));
+    },
+
+    descriptionScore(lost, found) {
+      const t1 = new Set(this.tokenize(`${lost.name} ${lost.description} ${lost.features || ""}`));
+      const t2 = new Set(this.tokenize(`${found.name} ${found.description} ${found.characteristics || ""}`));
+      if (!t1.size || !t2.size) return 0;
+      const shared = [...t1].filter(t => t2.has(t));
+      const unionSize = new Set([...t1, ...t2]).size;
+      const jaccard = shared.length / unionSize;
+      const recall = shared.length / Math.min(t1.size, t2.size);
+      return Math.min(100, Math.round((jaccard * 0.45 + recall * 0.55) * 100));
+    },
+
+    categoryScore(lost, found) {
+      if (lost.category === found.category) return 100;
+      const compat = CATEGORY_COMPAT[lost.category] || [];
+      if (compat.includes(found.category)) return 62;
+      return 15;
+    },
+
+    locationScore(lost, found) {
+      const l1 = this.tokenize(lost.location);
+      const l2 = this.tokenize(found.location);
+      if (!l1.length || !l2.length) return 30;
+      const exactShared = l1.filter(t => l2.includes(t)).length;
+      if (exactShared > 0) {
+        return Math.min(100, Math.round(65 + (exactShared / Math.max(l1.length, l2.length)) * 35));
+      }
+      for (const grp of ZONE_GROUPS) {
+        if (l1.some(t => grp.includes(t)) && l2.some(t => grp.includes(t))) return 74;
+      }
+      return 20;
+    },
+
+    timeScore(lost, found) {
+      if (!lost.date || !found.date) return 50;
+      const dt1 = new Date(`${lost.date}T${lost.time || "12:00"}`);
+      const dt2 = new Date(`${found.date}T${found.time || "12:00"}`);
+      const diffHours = (dt2 - dt1) / 36e5;
+      if (Number.isNaN(diffHours)) return 50;
+      const absH = Math.abs(diffHours);
+      if (diffHours < -24) return 12; // Found significantly before lost
+      if (absH <= 4) return 98;
+      if (absH <= 24) return 88;
+      if (absH <= 72) return 70;
+      if (absH <= 168) return 48;
+      return 20;
+    },
+
+    scorePair(lost, found) {
+      const visual = this.visualScore(lost, found);
+      const description = this.descriptionScore(lost, found);
+      const category = this.categoryScore(lost, found);
+      const location = this.locationScore(lost, found);
+      const time = this.timeScore(lost, found);
+
+      const overall = Math.round(
+        visual * 0.25 +
+        description * 0.30 +
+        category * 0.15 +
+        location * 0.15 +
+        time * 0.15
+      );
+
+      const reasons = [];
+      if (category >= 90) reasons.push(`Exact category match (${lost.category})`);
+      else if (category >= 60) reasons.push(`Compatible categories (${lost.category} / ${found.category})`);
+      if (visual >= 70) reasons.push(`Strong color/visual alignment (${lost.color} vs ${found.color})`);
+      if (description >= 45) {
+        const shared = [...new Set(this.tokenize(`${lost.name} ${lost.description}`))].filter(t =>
+          this.tokenize(`${found.name} ${found.description} ${found.characteristics || ""}`).includes(t)
+        );
+        reasons.push(`Keyword overlap: ${shared.slice(0, 5).join(", ") || "semantic similarity"}`);
+      }
+      if (location >= 65) reasons.push(`Nearby location signal (${lost.location} ↔ ${found.location})`);
+      if (time >= 80) reasons.push(`Compatible timestamp window (${lost.date} / ${found.date})`);
+
+      return {
+        overall,
+        breakdown: { visual, description, category, location, time },
+        reasons: reasons.length ? reasons : ["Low heuristic overlap; manual inspection advised"]
+      };
+    }
+  };
+
+  // ==================== SEED DATA (HACKATHON DEMO MODE) ====================
+  function createSeedState() {
+    const lost = [
+      {
+        id: "NX-L-DEMO-SP01",
+        origin: "demo",
+        name: "Obsidian Smartphone (Pro 15)",
+        category: "Electronics & Phones",
+        description: "Matte black smartphone in a slim midnight-blue bumper case with dual rear cameras.",
+        location: "Engineering Hall Atrium",
+        date: "2026-12-09",
+        time: "14:15",
+        color: "Black",
+        features: "Cracked bottom-left screen protector corner and astronaut sticker inside case",
+        photo: "",
+        visualSig: { rgb: [24, 26, 36], brightness: 26, hasImage: false },
+        createdAt: "2026-12-09T14:30:00.000Z"
+      },
+      {
+        id: "NX-L-DEMO-BP01",
+        origin: "demo",
+        name: "Black Backpack",
+        category: "Bags & Backpacks",
+        description: "Black water-resistant laptop backpack with padded shoulder straps and front zip pouch.",
+        location: "College Library",
+        date: "2026-12-09",
+        time: "11:00",
+        color: "Black",
+        features: "Missing metal pull tab on top pocket; small green carabiner inside main compartment",
+        photo: "",
+        visualSig: { rgb: [25, 25, 32], brightness: 25, hasImage: false },
+        createdAt: "2026-12-09T11:25:00.000Z"
+      },
+      {
+        id: "NX-L-DEMO-WB01",
+        origin: "demo",
+        name: "Insulated Cyan Water Bottle",
+        category: "Bottles & Drinkware",
+        description: "750ml stainless steel insulated bottle with black screw loop cap.",
+        location: "Campus Fitness Center Court 2",
+        date: "2026-12-08",
+        time: "17:40",
+        color: "Cyan Blue",
+        features: "Small dent near base and mountain decal on back",
+        photo: "",
+        visualSig: { rgb: [30, 175, 215], brightness: 138, hasImage: false },
+        createdAt: "2026-12-08T18:05:00.000Z"
+      },
+      {
+        id: "NX-L-DEMO-ID01",
+        origin: "demo",
+        name: "University Identity Card",
+        category: "Wallets & ID Cards",
+        description: "Campus student identity card in a clear vertical lanyard sleeve.",
+        location: "Student Union Cafeteria",
+        date: "2026-12-09",
+        time: "12:30",
+        color: "White / Purple",
+        features: "Cardholder name starts with A. Mehta; purple geometric lanyard",
+        photo: "",
+        visualSig: { rgb: [185, 160, 225], brightness: 175, hasImage: false },
+        createdAt: "2026-12-09T13:00:00.000Z"
+      }
+    ];
+
+    const found = [
+      {
+        id: "NX-F-DEMO-SP01",
+        origin: "demo",
+        name: "Dark Smartphone in Slim Case",
+        category: "Electronics & Phones",
+        description: "Found a black smartphone with a dark blue case near the charging benches.",
+        location: "Engineering Hall Lobby",
+        date: "2026-12-09",
+        time: "15:00",
+        color: "Black",
+        characteristics: "Dual camera bump, dark bumper case, tempered glass protector",
+        secretDetail: "Bottom-left screen protector has a hairline crack; astronaut sticker inside back case",
+        photo: "",
+        visualSig: { rgb: [28, 32, 46], brightness: 31, hasImage: false },
+        createdAt: "2026-12-09T15:10:00.000Z"
+      },
+      {
+        id: "NX-F-DEMO-BP01",
+        origin: "demo",
+        name: "Dark Backpack",
+        category: "Bags & Backpacks",
+        description: "Dark charcoal/black backpack turned in by security near the main doors.",
+        location: "Library Entrance",
+        date: "2026-12-09",
+        time: "13:10",
+        color: "Dark Charcoal",
+        characteristics: "Padded straps, water-resistant fabric, front zip pouch",
+        secretDetail: "Top pocket zipper pull is missing; green carabiner clipped inside main pocket",
+        photo: "",
+        visualSig: { rgb: [38, 40, 48], brightness: 40, hasImage: false },
+        createdAt: "2026-12-09T13:20:00.000Z"
+      },
+      {
+        id: "NX-F-DEMO-WB01",
+        origin: "demo",
+        name: "Teal Steel Flask / Water Bottle",
+        category: "Bottles & Drinkware",
+        description: "Insulated teal-blue stainless water bottle left beside the bleachers.",
+        location: "Campus Gym Bleachers",
+        date: "2026-12-08",
+        time: "18:30",
+        color: "Teal Blue",
+        characteristics: "Black loop cap, 750ml size, matte finish",
+        secretDetail: "Dent near bottom rim and white mountain sticker",
+        photo: "",
+        visualSig: { rgb: [28, 170, 192], brightness: 130, hasImage: false },
+        createdAt: "2026-12-08T18:45:00.000Z"
+      },
+      {
+        id: "NX-F-DEMO-ID01",
+        origin: "demo",
+        name: "Student ID Card on Lanyard",
+        category: "Wallets & ID Cards",
+        description: "University identity card found under a dining table near the coffee counter.",
+        location: "Cafeteria Coffee Counter",
+        date: "2026-12-09",
+        time: "13:05",
+        color: "Purple / White",
+        characteristics: "Clear plastic badge sleeve on patterned lanyard",
+        secretDetail: "Belongs to A. Mehta (ID ending 8421) on purple lanyard",
+        photo: "",
+        visualSig: { rgb: [180, 155, 222], brightness: 170, hasImage: false },
+        createdAt: "2026-12-09T13:15:00.000Z"
+      }
+    ];
+
+    return {
+      profile: { name: "Detective Lead", campus: "Main University Campus" },
+      lost,
+      found,
+      matches: [],
+      notifications: [
+        {
+          id: "NTF-INIT-01",
+          title: "Hackathon Demo Dataset Loaded",
+          message: "4 lost and 4 found realistic cases are ready. Click 'START LIVE AI INVESTIGATION' to watch the autonomous detective in action.",
+          time: nowIso(),
+          read: false,
+          type: "info"
+        }
+      ],
+      history: [
+        {
+          id: "HIS-INIT-01",
+          caseId: "SYSTEM",
+          action: "Nexus Intelligence Engine initialized in Local Heuristic + Demo Mode.",
+          time: nowIso()
+        }
+      ]
+    };
+  }
+
+  // ==================== STATE & STORAGE ====================
+  let state = loadState();
+  const pendingUploads = { lost: { dataUrl: "", sig: null }, found: { dataUrl: "", sig: null } };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const seed = createSeedState();
+        saveState(seed);
+        return seed;
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.lost) || !Array.isArray(parsed.found)) {
+        throw new Error("Invalid schema");
+      }
+      return parsed;
+    } catch {
+      const seed = createSeedState();
+      saveState(seed);
+      return seed;
+    }
+  }
+
+  function saveState(next = state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return true;
+    } catch (err) {
+      toast("Storage quota warning: try removing large images or resetting demo data.", "alert");
+      return false;
+    }
+  }
+
+  // ==================== UI HELPERS ====================
+  function toast(msg, kind = "info") {
+    const stack = document.getElementById("toastStack");
+    const el = document.createElement("div");
+    el.className = "toast";
+    const color = kind === "ok" ? "var(--emerald)" : kind === "alert" ? "var(--magenta)" : "var(--cyan)";
+    el.style.borderColor = color;
+    el.innerHTML = `<span style="color:${color};font-weight:900">&#9679;</span><span>${esc(msg)}</span>`;
+    stack.appendChild(el);
+    setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 250); }, 4200);
+  }
+
+  function addNotification(title, message, type = "info") {
+    state.notifications.unshift({
+      id: genId("NTF"),
+      title,
+      message,
+      time: nowIso(),
+      read: false,
+      type
+    });
+    if (state.notifications.length > 50) state.notifications.length = 50;
+    saveState();
+    renderNotifications();
+  }
+
+  function addHistory(caseId, action) {
+    state.history.unshift({
+      id: genId("HIS"),
+      caseId,
+      action,
+      time: nowIso()
+    });
+    if (state.history.length > 80) state.history.length = 80;
+    saveState();
+  }
+
+  // ==================== MATCH COMPUTATION ====================
+  function recomputeAllMatches(notifyOnNew = false) {
+    const existingByPair = new Map(state.matches.map(m => [`${m.lostId}::${m.foundId}`, m]));
+    const nextMatches = [];
+    let newHighCount = 0;
+
+    for (const l of state.lost) {
+      for (const f of state.found) {
+        const pairKey = `${l.id}::${f.id}`;
+        const prev = existingByPair.get(pairKey);
+        const evalRes = LocalEngine.scorePair(l, f);
+
+        if (evalRes.overall >= 45 || prev) {
+          if (!prev && evalRes.overall >= 65) newHighCount++;
+          nextMatches.push({
+            id: prev ? prev.id : `CASE-${l.id.slice(-4)}-${f.id.slice(-4)}`,
+            lostId: l.id,
+            foundId: f.id,
+            origin: (l.origin === "user" || f.origin === "user") ? "user" : "demo",
+            score: evalRes.overall,
+            breakdown: evalRes.breakdown,
+            reasons: evalRes.reasons,
+            verificationStatus: prev ? prev.verificationStatus : "Verification pending",
+            verificationAnswers: prev ? prev.verificationAnswers : null,
+            recovered: prev ? prev.recovered : false,
+            updatedAt: prev ? prev.updatedAt : nowIso()
+          });
+        }
+      }
+    }
+
+    nextMatches.sort((a, b) => b.score - a.score);
+    state.matches = nextMatches;
+    saveState();
+    if (notifyOnNew && newHighCount > 0) {
+      addNotification("AI Matches Detected", `Nexus Engine detected ${newHighCount} new high-confidence match candidate(s).`, "ok");
+    }
+    return nextMatches;
+  }
+
+  // ==================== IMAGE COMPRESSION ====================
+  async function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("File read failed"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image"));
+        img.onload = () => {
+          const maxDim = 420;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          resolve(dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ==================== HERO ANIMATION ====================
+  let heroTick = 0;
+  function startHeroAnimation() {
+    const scenes = [
+      { stage: "STAGE: SCANNING EVIDENCE", label: "Black Backpack", id: "CASE NX-L-DEMO-BP01", n1: "COLOR: OBSIDIAN #191920", n2: "ZONE: COLLEGE LIBRARY", n3: "TIME: DEC 9, 11:00", n4: "FEATURE: MISSING ZIP TAB", step: 0 },
+      { stage: "STAGE: ANALYZING SIGNALS", label: "Visual + NLP Vector", id: "5 WEIGHTED PARAMETERS", n1: "VISUAL SIM: 92%", n2: "DESC OVERLAP: 74%", n3: "LOCATION: 85% PROXIMITY", n4: "TIME DELTA: +2.1 HRS", step: 1 },
+      { stage: "STAGE: MATCH DISCOVERED", label: "Dark Backpack (Found)", id: "MATCH SCORE: 86 / 100", n1: "ID: NX-F-DEMO-BP01", n2: "ZONE: LIBRARY ENTRANCE", n3: "STATUS: PENDING GATE", n4: "AUTO-CLAIM: DISABLED", step: 2 },
+      { stage: "STAGE: RECOVERY READY", label: "Ownership Verified", id: "SECRET GATE PASSED", n1: "CLUE: GREEN CARABINER", n2: "REVIEW: APPROVED", n3: "HANDOFF: SCHEDULED", n4: "CASE: READY TO CLOSE", step: 3 }
+    ];
+    setInterval(() => {
+      heroTick = (heroTick + 1) % scenes.length;
+      const s = scenes[heroTick];
+      const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      set("heroStageStatus", s.stage);
+      set("heroScanLabel", s.label);
+      set("heroScanId", s.id);
+      set("heroNode1", s.n1);
+      set("heroNode2", s.n2);
+      set("heroNode3", s.n3);
+      set("heroNode4", s.n4);
+      document.querySelectorAll("#heroScannerSteps .stage-chip").forEach((el, idx) => {
+        el.classList.toggle("lit", idx <= s.step);
+      });
+    }, 2600);
+  }
+
+  // ==================== RENDERING ====================
+  function computeStats() {
+    const totalLost = state.lost.length;
+    const totalFound = state.found.length;
+    const aiMatches = state.matches.filter(m => m.score >= 55).length;
+    const pendingInv = state.matches.filter(m => !m.recovered && m.score >= 55).length;
+    const verifiedRec = state.matches.filter(m => m.recovered).length;
+    return { totalLost, totalFound, aiMatches, pendingInv, verifiedRec };
+  }
+
+  function renderKpis(containerId) {
+    const s = computeStats();
+    const cards = [
+      { label: "Total Lost Items", value: s.totalLost, sub: `${state.lost.filter(x => x.origin === "user").length} user-filed` },
+      { label: "Total Found Items", value: s.totalFound, sub: `${state.found.filter(x => x.origin === "user").length} user-filed` },
+      { label: "AI Matches", value: s.aiMatches, sub: "Score >= 55/100" },
+      { label: "Pending Investigations", value: s.pendingInv, sub: "Awaiting verification" },
+      { label: "Verified Recoveries", value: s.verifiedRec, sub: "Confirmed handoffs" }
+    ];
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = cards.map(c => `
+      <div class="kpi-card">
+        <div class="kpi-label">${esc(c.label)}</div>
+        <div class="kpi-value">${c.value}</div>
+        <div class="kpi-sub">${esc(c.sub)}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderItemCard(item, type) {
+    const thumb = item.photo
+      ? `<img src="${esc(item.photo)}" alt="${esc(item.name)}">`
+      : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>`;
+    const originPill = item.origin === "user"
+      ? `<span class="pill pill-emerald">USER</span>`
+      : `<span class="pill pill-amber">DEMO</span>`;
+    const typePill = type === "lost"
+      ? `<span class="pill pill-magenta">LOST</span>`
+      : `<span class="pill pill-cyan">FOUND</span>`;
+    const secretBlock = type === "found"
+      ? `<div style="font-size:0.75rem;color:var(--amber)">Secret verification note: <span class="mono">[PROTECTED]</span></div>`
+      : `<div style="font-size:0.75rem;color:var(--text-muted)">Distinctive clue: ${esc(item.features || "None")}</div>`;
+
+    return `
+      <div class="item-card">
+        <div class="item-card-top">
+          <div class="item-thumb">${thumb}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px">${typePill}${originPill}</div>
+            <div style="font-weight:800;font-size:0.96rem;word-break:break-word">${esc(item.name)}</div>
+            <div class="mono" style="font-size:0.72rem;color:var(--cyan)">${esc(item.id)}</div>
+          </div>
+        </div>
+        <div class="item-meta">
+          <div><strong>Category:</strong> ${esc(item.category)} &bull; <strong>Color:</strong> ${esc(item.color)}</div>
+          <div><strong>Location:</strong> ${esc(item.location)}</div>
+          <div><strong>When:</strong> ${esc(formatDateTime(item.date, item.time))}</div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--text-muted)">${esc(item.description)}</p>
+        ${secretBlock}
+        <div class="item-actions">
+          ${type === "lost" ? `<button class="btn btn-primary btn-sm" onclick="App.investigateItem('${esc(item.id)}')">Investigate</button>` : ""}
+          <button class="btn btn-ghost btn-sm" onclick="App.trackById('${esc(item.id)}')">Track Case</button>
+          ${item.origin === "user" ? `<button class="btn btn-danger btn-sm" onclick="App.deleteItem('${type}','${esc(item.id)}')">Delete</button>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderItems(type) {
+    const isLost = type === "lost";
+    const list = isLost ? state.lost : state.found;
+    const q = (document.getElementById(isLost ? "filterLostQuery" : "filterFoundQuery")?.value || "").toLowerCase();
+    const cat = document.getElementById(isLost ? "filterLostCat" : "filterFoundCat")?.value || "all";
+    const org = document.getElementById(isLost ? "filterLostOrigin" : "filterFoundOrigin")?.value || "all";
+
+    const filtered = list.filter(it => {
+      if (cat !== "all" && it.category !== cat) return false;
+      if (org !== "all" && it.origin !== org) return false;
+      if (q && !`${it.id} ${it.name} ${it.location} ${it.description} ${it.color}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const container = document.getElementById(isLost ? "lostItemsGrid" : "foundItemsGrid");
+    if (!container) return;
+    container.innerHTML = filtered.length
+      ? filtered.map(it => renderItemCard(it, type)).join("")
+      : `<div class="empty-state" style="grid-column:1/-1">No ${type} items match your current filter.</div>`;
+  }
+
+  function renderMyReports() {
+    const myLost = state.lost.filter(x => x.origin === "user").map(x => renderItemCard(x, "lost"));
+    const myFound = state.found.filter(x => x.origin === "user").map(x => renderItemCard(x, "found"));
+    const all = [...myLost, ...myFound];
+    const el = document.getElementById("myReportsGrid");
+    if (!el) return;
+    el.innerHTML = all.length
+      ? all.join("")
+      : `<div class="empty-state" style="grid-column:1/-1">You have not submitted any personal reports yet. File a Lost or Found report to see it here separately from Demo samples.</div>`;
+  }
+
+  function statusPill(match) {
+    if (match.recovered) return `<span class="pill pill-emerald">Recovered</span>`;
+    const st = match.verificationStatus;
+    if (st === "Verification successful") return `<span class="pill pill-emerald">${esc(st)}</span>`;
+    if (st === "Verification unsuccessful") return `<span class="pill pill-danger">${esc(st)}</span>`;
+    if (st === "Manual review required") return `<span class="pill pill-amber">${esc(st)}</span>`;
+    return `<span class="pill pill-cyan">${esc(st)}</span>`;
+  }
+
+  function renderMatchCard(m) {
+    const lost = state.lost.find(x => x.id === m.lostId);
+    const found = state.found.find(x => x.id === m.foundId);
+    if (!lost || !found) return "";
+    const b = m.breakdown;
+    const originBadge = m.origin === "user" ? `<span class="pill pill-emerald">USER</span>` : `<span class="pill pill-amber">DEMO</span>`;
+    return `
+      <div class="match-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="score-ring" style="--pct:${m.score}"><span>${m.score}%</span></div>
+            <div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">${statusPill(m)}${originBadge}<span class="pill pill-purple">LOCAL HEURISTIC</span></div>
+              <div style="font-weight:800;font-size:0.96rem">${esc(lost.name)} &harr; ${esc(found.name)}</div>
+              <div class="mono" style="font-size:0.72rem;color:var(--text-muted)">${esc(m.id)} &bull; ${esc(lost.id)} / ${esc(found.id)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="bars">
+          ${[
+            ["Visual", b.visual], ["Desc", b.description], ["Category", b.category], ["Location", b.location], ["Time", b.time]
+          ].map(([lbl, val]) => `
+            <div class="bar-col">
+              <div class="bar-label"><span>${lbl}</span><span>${val}%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${val}%"></div></div>
+            </div>
+          `).join("")}
+        </div>
+        <ul style="padding-left:18px;font-size:0.8rem;color:var(--text-muted)">
+          ${m.reasons.map(r => `<li>${esc(r)}</li>`).join("")}
+        </ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="App.openVerificationModal('${esc(m.id)}')">
+            ${m.recovered ? "View Recovery Record" : "Secret Ownership Verification"}
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="App.trackById('${esc(m.id)}')">Case Timeline</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMatches() {
+    const filter = document.getElementById("filterMatchStatus")?.value || "all";
+    const filtered = state.matches.filter(m => {
+      if (filter === "all") return true;
+      if (filter === "Recovered") return m.recovered;
+      return !m.recovered && m.verificationStatus === filter;
+    });
+    const el = document.getElementById("smartMatchesGrid");
+    if (el) {
+      el.innerHTML = filtered.length
+        ? filtered.map(renderMatchCard).join("")
+        : `<div class="empty-state" style="grid-column:1/-1">No matches in this filter state. Run an investigation or submit more reports.</div>`;
+    }
+    const topEl = document.getElementById("overviewTopMatches");
+    if (topEl) {
+      const top = state.matches.slice(0, 4);
+      topEl.innerHTML = top.length ? top.map(renderMatchCard).join("") : `<div class="empty-state" style="grid-column:1/-1">No matches detected yet.</div>`;
+    }
+  }
+
+  function renderCharts() {
+    const catEl = document.getElementById("chartCategories");
+    if (catEl) {
+      const counts = {};
+      CATEGORIES.forEach(c => { counts[c] = 0; });
+      [...state.lost, ...state.found].forEach(it => { counts[it.category] = (counts[it.category] || 0) + 1; });
+      const maxVal = Math.max(1, ...Object.values(counts));
+      catEl.innerHTML = Object.entries(counts)
+        .filter(([, v]) => v > 0)
+        .map(([cat, v]) => `
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px">
+              <span>${esc(cat)}</span><span class="mono">${v}</span>
+            </div>
+            <div class="bar-track" style="height:8px"><div class="bar-fill" style="width:${Math.round((v / maxVal) * 100)}%"></div></div>
+          </div>
+        `).join("") || `<div class="empty-state">No records available.</div>`;
+    }
+
+    const confEl = document.getElementById("chartConfidence");
+    if (confEl) {
+      const buckets = [
+        { label: "High Confidence (75–100%)", count: state.matches.filter(m => m.score >= 75).length, color: "var(--emerald)" },
+        { label: "Moderate Match (55–74%)", count: state.matches.filter(m => m.score >= 55 && m.score < 75).length, color: "var(--amber)" },
+        { label: "Weak Signal (45–54%)", count: state.matches.filter(m => m.score >= 45 && m.score < 55).length, color: "var(--magenta)" }
+      ];
+      const maxB = Math.max(1, ...buckets.map(b => b.count));
+      confEl.innerHTML = buckets.map(b => `
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px">
+            <span>${b.label}</span><span class="mono">${b.count}</span>
+          </div>
+          <div class="bar-track" style="height:10px"><div style="height:100%;width:${Math.round((b.count / maxB) * 100)}%;background:${b.color};border-radius:999px"></div></div>
+        </div>
+      `).join("");
+    }
+  }
+
+  function renderNotifications() {
+    const unread = state.notifications.filter(n => !n.read).length;
+    const badge = document.getElementById("notifBadge");
+    if (badge) {
+      badge.textContent = unread;
+      badge.classList.toggle("hidden", unread === 0);
+    }
+    const cntNotif = document.getElementById("cntNotif");
+    if (cntNotif) cntNotif.textContent = unread;
+
+    const listEl = document.getElementById("notifList");
+    if (listEl) {
+      listEl.innerHTML = state.notifications.length
+        ? state.notifications.map(n => `
+          <div class="feature-card" style="padding:14px;border-color:${n.read ? "var(--border)" : "var(--cyan)"}">
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px">
+              <strong>${esc(n.title)} ${n.read ? "" : '<span class="pill pill-cyan">NEW</span>'}</strong>
+              <span class="mono" style="font-size:0.72rem;color:var(--text-muted)">${esc(new Date(n.time).toLocaleString())}</span>
+            </div>
+            <p style="font-size:0.84rem;color:var(--text-muted)">${esc(n.message)}</p>
+          </div>
+        `).join("")
+        : `<div class="empty-state">No notifications yet.</div>`;
+    }
+  }
+
+  function renderHistory() {
+    const el = document.getElementById("historyList");
+    if (!el) return;
+    el.innerHTML = state.history.length
+      ? state.history.map(h => `
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);flex-wrap:wrap">
+          <div><span class="mono" style="color:var(--cyan);margin-right:8px">[${esc(h.caseId)}]</span><span style="font-size:0.86rem">${esc(h.action)}</span></div>
+          <span class="mono" style="font-size:0.74rem;color:var(--text-muted)">${esc(new Date(h.time).toLocaleString())}</span>
+        </div>
+      `).join("")
+      : `<div class="empty-state">No investigation history logged yet.</div>`;
+  }
+
+  function renderAgentSelect() {
+    const sel = document.getElementById("agentTargetSelect");
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = `<option value="ALL">Investigate All Lost Reports (${state.lost.length})</option>` +
+      state.lost.map(l => `<option value="${esc(l.id)}">${esc(l.id)} — ${esc(l.name)}</option>`).join("");
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  }
+
+  function renderAll() {
+    renderKpis("landingKpis");
+    renderKpis("dashKpis");
+    renderMyReports();
+    renderItems("lost");
+    renderItems("found");
+    renderMatches();
+    renderCharts();
+    renderNotifications();
+    renderHistory();
+    renderAgentSelect();
+
+    document.getElementById("cntMyReports").textContent = state.lost.filter(x => x.origin === "user").length + state.found.filter(x => x.origin === "user").length;
+    document.getElementById("cntLost").textContent = state.lost.length;
+    document.getElementById("cntFound").textContent = state.found.length;
+    document.getElementById("cntMatches").textContent = state.matches.length;
+
+    const uName = document.getElementById("settingUserName");
+    const uCamp = document.getElementById("settingCampus");
+    if (uName) uName.value = state.profile.name || "";
+    if (uCamp) uCamp.value = state.profile.campus || "";
+    renderTrackerQuickPills();
+  }
+
+  function renderTrackerQuickPills() {
+    const el = document.getElementById("trackerQuickPills");
+    if (!el) return;
+    const samples = [
+      ...state.lost.slice(0, 2).map(x => x.id),
+      ...state.matches.slice(0, 3).map(m => m.id)
+    ];
+    el.innerHTML = `<span style="font-size:0.78rem;color:var(--text-muted);align-self:center">Quick lookup:</span>` +
+      [...new Set(samples)].map(id => `<button class="quick-chip" onclick="App.trackById('${esc(id)}')">${esc(id)}</button>`).join("");
+  }
+
+  // ==================== APP CONTROLLER ====================
+  let agentRunToken = 0;
+
+  const App = {
+    init() {
+      // Populate category dropdowns
+      ["lostCategory", "foundCategory"].forEach(id => {
+        const s = document.getElementById(id);
+        if (s) s.innerHTML = CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      });
+      ["filterLostCat", "filterFoundCat"].forEach(id => {
+        const s = document.getElementById(id);
+        if (s) s.innerHTML = `<option value="all">All Categories</option>` + CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      });
+
+      const today = new Date().toISOString().slice(0, 10);
+      const ld = document.getElementById("lostDate"); if (ld && !ld.value) ld.value = today;
+      const fd = document.getElementById("foundDate"); if (fd && !fd.value) fd.value = today;
+
+      recomputeAllMatches(false);
+      renderAll();
+      startHeroAnimation();
+      this.appendBotMessage("Hello! I am NEXUS, your local rule-based digital detective (no external LLM is connected). Ask me how to report an item, inspect current matches, or verify ownership.");
+    },
+
+    navigate(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+      document.getElementById("mainNav").classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    },
+
+    switchDashTab(tab) {
+      document.querySelectorAll(".dash-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".dash-pane").forEach(p => p.classList.toggle("active", p.id === `pane-${tab}`));
+    },
+
+    openNotifications() {
+      this.navigate("dashboard");
+      this.switchDashTab("notifications");
+    },
+
+    markAllNotificationsRead() {
+      state.notifications.forEach(n => { n.read = true; });
+      saveState();
+      renderNotifications();
+      toast("All notifications marked as read.", "ok");
+    },
+
+    async handleImageUpload(input, kind) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImage(file);
+        const colorField = document.getElementById(kind === "lost" ? "lostColor" : "foundColor")?.value || "";
+        const sig = await NexusModelAdapter.analyzeImage(compressed, colorField);
+        pendingUploads[kind] = { dataUrl: compressed, sig };
+        const kb = Math.round((compressed.length * 3) / 4 / 1024);
+        const prev = document.getElementById(`${kind}PhotoPreview`);
+        prev.classList.remove("hidden");
+        prev.innerHTML = `
+          <img class="preview-img" src="${esc(compressed)}" alt="Compressed preview">
+          <div style="font-size:0.8rem">
+            <div style="color:var(--emerald);font-weight:700">Image compressed &amp; profiled (${kb} KB)</div>
+            <div class="mono" style="color:var(--text-muted)">Dominant RGB(${sig.rgb.join(",")}) &bull; Brightness ${sig.brightness}</div>
+            <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="App.clearUpload('${kind}')">Remove Photo</button>
+          </div>
+        `;
+      } catch (e) {
+        toast("Could not process image file. Please try another PNG/JPEG.", "alert");
+      }
+    },
+
+    clearUpload(kind) {
+      pendingUploads[kind] = { dataUrl: "", sig: null };
+      const inp = document.getElementById(`${kind}Photo`);
+      if (inp) inp.value = "";
+      const prev = document.getElementById(`${kind}PhotoPreview`);
+      if (prev) { prev.classList.add("hidden"); prev.innerHTML = ""; }
+    },
+
+    prefillSampleLost() {
+      document.getElementById("lostName").value = "Wireless Noise-Canceling Headphones";
+      document.getElementById("lostCategory").value = "Electronics & Phones";
+      document.getElementById("lostLocation").value = "College Library 3rd Floor";
+      document.getElementById("lostColor").value = "Matte Black";
+      document.getElementById("lostDate").value = "2026-12-09";
+      document.getElementById("lostTime").value = "16:20";
+      document.getElementById("lostDesc").value = "Over-ear matte black wireless headphones inside a charcoal zip travel case.";
+      document.getElementById("lostFeatures").value = "Small silver scratch on right earcup hinge and USB-C cable tucked inside mesh pocket";
+      toast("Sample lost-item details populated.", "info");
+    },
+
+    prefillSampleFound() {
+      document.getElementById("foundName").value = "Black Over-Ear Headphones in Case";
+      document.getElementById("foundCategory").value = "Electronics & Phones";
+      document.getElementById("foundLocation").value = "Library Study Room 3B";
+      document.getElementById("foundColor").value = "Black / Charcoal";
+      document.getElementById("foundDate").value = "2026-12-09";
+      document.getElementById("foundTime").value = "17:05";
+      document.getElementById("foundDesc").value = "Found over-ear wireless headphones inside a dark zip travel pouch on study desk.";
+      document.getElementById("foundCharacteristics").value = "Matte black finish, padded headband, zip case";
+      document.getElementById("foundSecret").value = "Silver scratch on right hinge and short black USB-C cable inside inner mesh";
+      toast("Sample found-item details populated.", "info");
+    },
+
+    async submitLostForm(e) {
+      e.preventDefault();
+      const color = document.getElementById("lostColor").value.trim();
+      const up = pendingUploads.lost;
+      const sig = up.sig || await NexusModelAdapter.analyzeImage("", color);
+      const item = {
+        id: genId("NX-L"),
+        origin: "user",
+        name: document.getElementById("lostName").value.trim(),
+        category: document.getElementById("lostCategory").value,
+        location: document.getElementById("lostLocation").value.trim(),
+        color,
+        date: document.getElementById("lostDate").value,
+        time: document.getElementById("lostTime").value,
+        description: document.getElementById("lostDesc").value.trim(),
+        features: document.getElementById("lostFeatures").value.trim(),
+        photo: up.dataUrl,
+        visualSig: sig,
+        createdAt: nowIso()
+      };
+      state.lost.unshift(item);
+      addNotification("Lost Report Filed", `Investigation ${item.id} (${item.name}) submitted and queued for autonomous matching.`, "info");
+      addHistory(item.id, `Lost report filed by user for "${item.name}" at ${item.location}.`);
+      recomputeAllMatches(true);
+      e.target.reset();
+      this.clearUpload("lost");
+      renderAll();
+      toast(`Report saved! Investigation ID: ${item.id}`, "ok");
+      this.investigateItem(item.id);
+    },
+
+    async submitFoundForm(e) {
+      e.preventDefault();
+      const color = document.getElementById("foundColor").value.trim();
+      const up = pendingUploads.found;
+      const sig = up.sig || await NexusModelAdapter.analyzeImage("", color);
+      const item = {
+        id: genId("NX-F"),
+        origin: "user",
+        name: document.getElementById("foundName").value.trim(),
+        category: document.getElementById("foundCategory").value,
+        location: document.getElementById("foundLocation").value.trim(),
+        color,
+        date: document.getElementById("foundDate").value,
+        time: document.getElementById("foundTime").value,
+        description: document.getElementById("foundDesc").value.trim(),
+        characteristics: document.getElementById("foundCharacteristics").value.trim(),
+        secretDetail: document.getElementById("foundSecret").value.trim(),
+        photo: up.dataUrl,
+        visualSig: sig,
+        createdAt: nowIso()
+      };
+      state.found.unshift(item);
+      addNotification("Found Report Registered", `Found item ${item.id} (${item.name}) recorded with protected secret details.`, "info");
+      addHistory(item.id, `Found report registered for "${item.name}" at ${item.location}. Secret detail masked.`);
+      recomputeAllMatches(true);
+      e.target.reset();
+      this.clearUpload("found");
+      renderAll();
+      toast(`Found item logged! ID: ${item.id}`, "ok");
+      this.navigate("dashboard");
+      this.switchDashTab("smart-matches");
+    },
+
+    investigateItem(lostId) {
+      this.navigate("agent");
+      const sel = document.getElementById("agentTargetSelect");
+      if (sel) sel.value = lostId;
+      this.runAutonomousInvestigation();
+    },
+
+    async runAutonomousInvestigation(isDemo = false) {
+      const myToken = ++agentRunToken;
+      const btn = document.getElementById("runInvestigationBtn");
+      if (btn) btn.disabled = true;
+
+      const targetId = isDemo ? "ALL" : (document.getElementById("agentTargetSelect")?.value || "ALL");
+      const stages = document.querySelectorAll("#agentStages .agent-stage");
+      const logBox = document.getElementById("agentLog");
+      const resBox = document.getElementById("agentMatchResults");
+      stages.forEach(s => s.classList.remove("active", "done"));
+      logBox.innerHTML = "";
+      resBox.innerHTML = "";
+
+      const log = (msg, cls = "") => {
+        if (myToken !== agentRunToken) return;
+        const t = new Date().toLocaleTimeString();
+        const div = document.createElement("div");
+        div.className = `log-line ${cls}`;
+        div.innerHTML = `<span class="ts">[${t}]</span>${esc(msg)}`;
+        logBox.appendChild(div);
+        logBox.scrollTop = logBox.scrollHeight;
+      };
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const setStage = idx => {
+        if (myToken !== agentRunToken) return;
+        stages.forEach((s, i) => {
+          s.classList.toggle("done", i < idx);
+          s.classList.toggle("active", i === idx);
+        });
+      };
+
+      const targets = targetId === "ALL" ? state.lost : state.lost.filter(l => l.id === targetId);
+      if (!targets.length) {
+        log("No lost reports available to investigate.", "alert");
+        if (myToken === agentRunToken && btn) btn.disabled = false;
+        return;
+      }
+
+      setStage(0);
+      log(`[REPORT RECEIVED] Intake verified for ${targets.length} lost report(s). Mode: Local Heuristic Engine.`, "info");
+      await wait(350);
+      if (myToken !== agentRunToken) return;
+
+      setStage(1);
+      log(`[ANALYZING EVIDENCE] Extracting RGB color vectors, tokenized keywords, location zones & temporal windows...`);
+      await wait(400);
+      if (myToken !== agentRunToken) return;
+
+      setStage(2);
+      log(`[SEARCHING DATABASE] Comparing against ${state.found.length} found item custody records...`);
+      recomputeAllMatches(false);
+      await wait(400);
+      if (myToken !== agentRunToken) return;
+
+      const targetIds = new Set(targets.map(t => t.id));
+      const relevant = state.matches.filter(m => targetIds.has(m.lostId)).sort((a, b) => b.score - a.score);
+
+      setStage(3);
+      if (relevant.length) {
+        log(`[MATCH DETECTED] Ranked ${relevant.length} candidate pair(s). Top confidence: ${relevant[0].score}/100 (${relevant[0].id}).`, "ok");
+        addHistory(relevant[0].id, `Autonomous investigation detected ${relevant.length} candidate match(es); top score ${relevant[0].score}%.`);
+      } else {
+        log(`[MATCH DETECTED] No candidates exceeded the 45% threshold yet.`, "alert");
+      }
+      await wait(350);
+      if (myToken !== agentRunToken) return;
+
+      setStage(4);
+      log(`[VERIFYING OWNERSHIP] Auto-claim blocked by policy. Generating secret verification challenges for claimant review...`, "info");
+      await wait(350);
+      if (myToken !== agentRunToken) return;
+
+      setStage(5);
+      stages.forEach(s => { s.classList.remove("active"); s.classList.add("done"); });
+      log(`[RECOVERY IN PROGRESS] Ranked evidence ready. Complete Secret Ownership Verification on any match card below to authorize recovery.`, "ok");
+
+      resBox.innerHTML = relevant.length
+        ? relevant.map(renderMatchCard).join("")
+        : `<div class="empty-state" style="grid-column:1/-1">No matches >= 45% found for the selected report(s).</div>`;
+
+      renderAll();
+      if (btn) btn.disabled = false;
+    },
+
+    async startHackathonDemo() {
+      this.navigate("agent");
+      const sel = document.getElementById("agentTargetSelect");
+      if (sel) sel.value = "ALL";
+      toast("Hackathon Live AI Investigation started across demo cases!", "info");
+      await this.runAutonomousInvestigation(true);
+      const topDemo = state.matches.find(m => m.origin === "demo" && !m.recovered) || state.matches[0];
+      if (topDemo) {
+        setTimeout(() => this.openVerificationModal(topDemo.id, true), 450);
+      }
+    },
+
+    openVerificationModal(matchId, isDemoGuided = false) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      const lost = state.lost.find(x => x.id === m.lostId);
+      const found = state.found.find(x => x.id === m.foundId);
+      if (!lost || !found) return;
+
+      const prevAns = m.verificationAnswers || { q1: "", q2: "", q3: "" };
+      const modal = document.getElementById("modalContent");
+      modal.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${statusPill(m)}<span class="pill pill-purple">Score: ${m.score}%</span></div>
+            <h2 style="font-size:1.25rem">Secret Ownership Verification</h2>
+            <div class="mono" style="font-size:0.76rem;color:var(--cyan)">${esc(m.id)} &bull; ${esc(lost.name)} &harr; ${esc(found.name)}</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="App.closeModal()">Close</button>
+        </div>
+
+        ${isDemoGuided ? `<div class="feature-card" style="padding:12px;margin-bottom:14px;border-color:var(--amber)">
+          <strong style="color:var(--amber)">Hackathon Demo Tip:</strong> Notice the finder's secret detail is masked below. Answer the prompts (or click "Auto-fill Demo Owner Proof") and test manual verification &amp; recovery!
+        </div>` : ""}
+
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="feature-card" style="padding:14px">
+            <div style="font-size:0.74rem;color:var(--magenta);font-weight:700">LOST CLAIM (${esc(lost.id)})</div>
+            <div style="font-weight:700;margin:4px 0">${esc(lost.name)}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">${esc(lost.location)} &bull; ${esc(formatDateTime(lost.date, lost.time))}</div>
+            <div style="font-size:0.78rem;margin-top:6px;color:var(--text-muted)">Claimant answers remain sealed from the finder until review.</div>
+          </div>
+          <div class="feature-card" style="padding:14px">
+            <div style="font-size:0.74rem;color:var(--cyan);font-weight:700">FOUND CUSTODY (${esc(found.id)})</div>
+            <div style="font-weight:700;margin:4px 0">${esc(found.name)}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">${esc(found.location)} &bull; ${esc(formatDateTime(found.date, found.time))}</div>
+            <div style="font-size:0.78rem;margin-top:6px;color:var(--amber)">
+              Secret Finder Note: <span id="secretRevealText" class="mono">[HIDDEN FROM CLAIMANT]</span>
+              <button type="button" class="quick-chip" style="margin-left:6px" onclick="App.toggleReviewerSecret('${esc(found.id)}')">Reviewer Reveal</button>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="App.submitVerificationAnswers(event,'${esc(m.id)}')" style="display:flex;flex-direction:column;gap:12px">
+          <div class="form-group">
+            <label class="form-label" for="vq1">1. Describe a unique feature of your item (hidden from public listing):</label>
+            <input class="input" id="vq1" required value="${esc(prevAns.q1)}" placeholder="e.g., Sticker inside compartment, crack location, custom engraving">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vq2">2. What identifying mark, accessory, or damage does it have?</label>
+            <input class="input" id="vq2" required value="${esc(prevAns.q2)}" placeholder="e.g., Missing top zipper pull, green carabiner">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vq3">3. Can you provide proof of ownership (receipt, photo, serial, or context)?</label>
+            <input class="input" id="vq3" required value="${esc(prevAns.q3)}" placeholder="e.g., Purchased Oct 2026, contains notebook with initials">
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-top:6px">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="App.fillDemoOwnerProof('${esc(lost.id)}')">Auto-fill Owner Proof</button>
+            <button type="submit" class="btn btn-cyan btn-sm">Save Claimant Answers</button>
+          </div>
+        </form>
+
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:10px">Manual Ownership Confirmation Gate (Required Before Recovery):</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-cyan btn-sm" onclick="App.setVerificationStatus('${esc(m.id)}','Verification successful')">Approve: Verification Successful</button>
+            <button class="btn btn-amber btn-sm" onclick="App.setVerificationStatus('${esc(m.id)}','Manual review required')">Flag: Manual Review Required</button>
+            <button class="btn btn-danger btn-sm" onclick="App.setVerificationStatus('${esc(m.id)}','Verification unsuccessful')">Reject: Verification Unsuccessful</button>
+            <button class="btn btn-primary btn-sm" ${m.verificationStatus === "Verification successful" && !m.recovered ? "" : "disabled"} onclick="App.confirmRecovery('${esc(m.id)}')">
+              ${m.recovered ? "Recovery Completed" : "Confirm Item Recovery"}
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    },
+
+    toggleReviewerSecret(foundId) {
+      const f = state.found.find(x => x.id === foundId);
+      const el = document.getElementById("secretRevealText");
+      if (!f || !el) return;
+      el.textContent = el.textContent.includes("HIDDEN") ? (f.secretDetail || f.characteristics) : "[HIDDEN FROM CLAIMANT]";
+    },
+
+    fillDemoOwnerProof(lostId) {
+      const l = state.lost.find(x => x.id === lostId);
+      if (!l) return;
+      document.getElementById("vq1").value = l.features || l.description;
+      document.getElementById("vq2").value = `${l.color} — ${l.features || "matching wear marks"}`;
+      document.getElementById("vq3").value = `Lost at ${l.location} on ${l.date}; matching owner description.`;
+    },
+
+    submitVerificationAnswers(e, matchId) {
+      e.preventDefault();
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      m.verificationAnswers = {
+        q1: document.getElementById("vq1").value.trim(),
+        q2: document.getElementById("vq2").value.trim(),
+        q3: document.getElementById("vq3").value.trim()
+      };
+      m.updatedAt = nowIso();
+      saveState();
+      addNotification("Verification Answers Submitted", `Claimant responses recorded for ${matchId} (kept private from finder).`, "info");
+      addHistory(matchId, "Claimant submitted sealed ownership verification responses.");
+      toast("Verification answers saved privately. Now run manual confirmation below.", "ok");
+      this.openVerificationModal(matchId);
+    },
+
+    setVerificationStatus(matchId, status) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      if (status === "Verification successful" && !m.verificationAnswers) {
+        toast("Please save claimant verification answers before approving.", "alert");
+        return;
+      }
+      m.verificationStatus = status;
+      m.updatedAt = nowIso();
+      saveState();
+      addNotification("Verification Updated", `${matchId} status updated to: ${status}.`, status === "Verification successful" ? "ok" : "alert");
+      addHistory(matchId, `Manual verification decision: ${status}.`);
+      renderAll();
+      toast(`Status set: ${status}`, status === "Verification successful" ? "ok" : "info");
+      this.openVerificationModal(matchId);
+    },
+
+    confirmRecovery(matchId) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m || m.verificationStatus !== "Verification successful") {
+        toast("Recovery blocked: Verification successful is required first.", "alert");
+        return;
+      }
+      m.recovered = true;
+      m.recoveredAt = nowIso();
+      m.updatedAt = nowIso();
+      saveState();
+      addNotification("Recovery Confirmed!", `Case ${matchId} successfully recovered and closed.`, "ok");
+      addHistory(matchId, "Item handoff confirmed by both parties. Case Closed.");
+      renderAll();
+      toast(`Recovery confirmed for ${matchId}!`, "ok");
+      this.closeModal();
+      this.trackById(matchId);
+    },
+
+    closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    },
+
+    trackById(id) {
+      this.navigate("tracker");
+      const inp = document.getElementById("trackerSearchInput");
+      if (inp) inp.value = id;
+      this.searchCase();
+    },
+
+    searchCase() {
+      const q = (document.getElementById("trackerSearchInput")?.value || "").trim().toUpperCase();
+      const box = document.getElementById("trackerResult");
+      if (!box) return;
+      if (!q) {
+        box.innerHTML = `<div class="empty-state">Enter a Lost ID, Found ID, or Match Case ID above to view its live investigation timeline.</div>`;
+        return;
+      }
+
+      const match = state.matches.find(m => m.id.toUpperCase() === q || m.lostId.toUpperCase() === q || m.foundId.toUpperCase() === q);
+      const lost = state.lost.find(l => l.id.toUpperCase() === q) || (match && state.lost.find(l => l.id === match.lostId));
+      const found = state.found.find(f => f.id.toUpperCase() === q) || (match && state.found.find(f => f.id === match.foundId));
+
+      if (!match && !lost && !found) {
+        box.innerHTML = `<div class="empty-state">No case or report found matching <span class="mono">${esc(q)}</span>.</div>`;
+        return;
+      }
+
+      let stage = 1; // 0 Submitted, 1 Started, 2 Match Found, 3 Verification, 4 Recovery Conf, 5 Closed
+      if (match) stage = 2;
+      if (match && match.verificationAnswers) stage = 3;
+      if (match && match.verificationStatus === "Verification successful") stage = 4;
+      if (match && match.recovered) stage = 5;
+
+      const labels = [
+        "Report Submitted",
+        "Investigation Started",
+        "Potential Match Found",
+        "Ownership Verification",
+        "Recovery Confirmation",
+        "Case Closed"
+      ];
+
+      box.innerHTML = `
+        <div class="feature-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+            <div>
+              <div class="mono" style="color:var(--cyan);font-size:0.85rem">CASE ID: ${esc(match ? match.id : (lost ? lost.id : found.id))}</div>
+              <h3>${esc(lost ? lost.name : found.name)}</h3>
+            </div>
+            ${match ? statusPill(match) : '<span class="pill pill-cyan">Searching Database</span>'}
+          </div>
+          <p style="font-size:0.86rem;color:var(--text-muted)">
+            ${lost ? `Lost at <strong>${esc(lost.location)}</strong> (${esc(lost.date)})` : ""}
+            ${match && found ? ` &harr; Matched (${match.score}%) with Found item at <strong>${esc(found.location)}</strong>` : ""}
+          </p>
+          <div class="timeline">
+            ${labels.map((lbl, idx) => {
+              const cls = idx < stage || (stage === 5 && idx === 5) ? "done" : idx === stage ? "current" : "";
+              return `<div class="t-step ${cls}"><div class="t-dot">${idx + 1}</div><div style="font-size:0.78rem;font-weight:700">${lbl}</div></div>`;
+            }).join("")}
+          </div>
+          ${match ? `<div style="margin-top:16px"><button class="btn btn-primary btn-sm" onclick="App.openVerificationModal('${esc(match.id)}')">Open Verification &amp; Recovery Gate</button></div>` : ""}
+        </div>
+      `;
+    },
+
+    deleteItem(type, id) {
+      if (!confirm(`Delete ${type} report ${id}?`)) return;
+      if (type === "lost") state.lost = state.lost.filter(x => x.id !== id);
+      else state.found = state.found.filter(x => x.id !== id);
+      state.matches = state.matches.filter(m => m.lostId !== id && m.foundId !== id);
+      recomputeAllMatches(false);
+      addHistory(id, `User deleted ${type} report ${id}.`);
+      saveState();
+      renderAll();
+      toast(`Deleted ${id}`, "info");
+    },
+
+    saveSettings() {
+      state.profile.name = document.getElementById("settingUserName").value.trim() || "Detective Lead";
+      state.profile.campus = document.getElementById("settingCampus").value.trim() || "Main Campus";
+      saveState();
+      toast("Profile settings saved locally.", "ok");
+    },
+
+    exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `nexus_find_ai_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("JSON backup exported.", "ok");
+    },
+
+    confirmResetDemo() {
+      if (!confirm("Reset all records to the clean Hackathon Demo dataset?")) return;
+      state = createSeedState();
+      recomputeAllMatches(false);
+      saveState();
+      renderAll();
+      toast("Demo dataset reset cleanly.", "ok");
+    },
+
+    confirmClearUserData() {
+      if (!confirm("Remove all user-submitted reports while preserving Demo samples?")) return;
+      state.lost = state.lost.filter(x => x.origin !== "user");
+      state.found = state.found.filter(x => x.origin !== "user");
+      state.matches = [];
+      recomputeAllMatches(false);
+      saveState();
+      renderAll();
+      toast("User-submitted reports cleared.", "info");
+    },
+
+    // ==================== DETECTIVE CHATBOT ====================
+    toggleChat() {
+      document.getElementById("chatPanel").classList.toggle("hidden");
+    },
+
+    appendBotMessage(text, isUser = false) {
+      const body = document.getElementById("chatBody");
+      if (!body) return;
+      const div = document.createElement("div");
+      div.className = `msg ${isUser ? "user" : "bot"}`;
+      div.textContent = text;
+      body.appendChild(div);
+      body.scrollTop = body.scrollHeight;
+    },
+
+    sendChatInput() {
+      const inp = document.getElementById("chatInput");
+      const q = (inp.value || "").trim();
+      if (!q) return;
+      inp.value = "";
+      this.askBot(q);
+    },
+
+    askBot(query) {
+      this.appendBotMessage(query, true);
+      const q = query.toLowerCase();
+      const stats = computeStats();
+      let reply = "";
+
+      if (q.includes("lost") && (q.includes("report") || q.includes("how") || q.includes("file"))) {
+        reply = "To report a missing item, click 'Report Lost' in the top bar. Fill in the item name, category, location, date/time, color, distinctive verification clue, and optionally upload a photo (compressed automatically in your browser).";
+      } else if (q.includes("found") && (q.includes("report") || q.includes("how") || q.includes("submit"))) {
+        reply = "Click 'Report Found' to register a recovered item. Put sensitive identifying marks in the 'Private Verification Detail' field—Nexus keeps that hidden from claimants until verification.";
+      } else if (q.includes("verif") || q.includes("owner") || q.includes("secret")) {
+        reply = "Nexus never auto-declares ownership. When a match appears, the claimant answers 3 secret verification questions. Only after manual confirmation ('Verification successful') can item recovery be completed.";
+      } else if (q.includes("match") || q.includes("score") || q.includes("engine")) {
+        const top = state.matches[0];
+        reply = top
+          ? `We currently have ${stats.aiMatches} AI matches (local weighted heuristic). Highest match: ${top.id} at ${top.score}% confidence (${top.verificationStatus}).`
+          : "No matches >= 55% yet. File more lost/found reports or run the Autonomous Detective.";
+      } else if (q.includes("progress") || q.includes("status") || q.includes("track") || q.includes("case")) {
+        reply = `Live ledger: ${stats.totalLost} lost, ${stats.totalFound} found, ${stats.pendingInv} pending investigations, and ${stats.verifiedRec} verified recoveries. Open 'Case Tracker' to search any Case ID.`;
+      } else if (q.includes("recover")) {
+        reply = "Recovery follows 6 stages: Report Submitted → Investigation Started → Potential Match Found → Ownership Verification → Recovery Confirmation → Case Closed.";
+      } else {
+        reply = `I'm NEXUS (local rule-based assistant). Currently tracking ${stats.totalLost} lost items, ${stats.totalFound} found items, and ${stats.aiMatches} AI matches. Ask about reporting, verification, top matches, or case tracking!`;
+      }
+
+      setTimeout(() => this.appendBotMessage(reply, false), 180);
+    }
+  };
+
+  window.App = App;
+  document.addEventListener("DOMContentLoaded", () => App.init());
+})();
+</script>
+</body>
+</html>
